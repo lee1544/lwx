@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图记单词</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>🖼️ 图记单词</h1></div>
+  <div class="panel center" id="panel">
+    <div id="counter" class="counter-chip"></div>
+
+    <div class="gallery-card">
+      <div class="card-img-wrap" id="visual"></div>
+      <div class="word" id="english"></div>
+      <div class="phonetic" id="phonetic"></div>
+      <div class="meaning" id="chinese"></div>
+      <button class="btn mt16" id="speakBtn">🔊 发音</button>
+    </div>
+
+    <div class="mt16 nav-row">
+      <button class="btn nav-btn" id="prevBtn">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>上一张</span>
+      </button>
+      <button class="btn nav-btn" id="nextBtn">
+        <span>下一张</span>
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="thumb-bar" id="thumbBar"></div>
+
+    <div class="mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script src="js/word-emoji.js"></script>
+<script src="js/word-images.js"></script>
+<script>
+  const p = getScopeParams();
+  let words = [], idx = 0;
+  const thumbBar = document.getElementById('thumbBar');
+
+  // 生成一个词的视觉：优先专属插画，缺失时退回 emoji
+  function visualHtml(english, cls) {
+    const img = wordImage(english);
+    if (img) {
+      const fb = wordEmoji(english).replace(/'/g, "\\'");
+      return `<img class="${cls}" src="${img}" alt="" onerror="this.parentNode.innerHTML='${fb}'">`;
+    }
+    return wordEmoji(english);
+  }
+
+  function render() {
+    const c = words[idx];
+    document.getElementById('counter').textContent = `${idx + 1} / ${words.length}`;
+    document.getElementById('visual').innerHTML = visualHtml(c.english, 'card-img');
+    document.getElementById('english').textContent = c.english;
+    document.getElementById('phonetic').textContent = c.phonetic || '';
+    document.getElementById('chinese').textContent = c.chinese;
+
+    // 缩略图高亮 + 滚动到可见
+    thumbBar.querySelectorAll('.thumb').forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+    });
+    const active = thumbBar.children[idx];
+    if (active) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+
+    speak(c.english);
+  }
+
+  function go(n) {
+    idx = (n + words.length) % words.length;   // 循环切换
+    render();
+  }
+
+  function buildThumbs() {
+    thumbBar.innerHTML = words.map((w, i) =>
+      `<button class="thumb" data-i="${i}">${visualHtml(w.english, 'thumb-pic')}</button>`
+    ).join('');
+    thumbBar.querySelectorAll('.thumb').forEach(el => {
+      el.onclick = () => go(+el.dataset.i);
+    });
+  }
+
+  document.getElementById('prevBtn').onclick = () => go(idx - 1);
+  document.getElementById('nextBtn').onclick = () => go(idx + 1);
+  document.getElementById('speakBtn').onclick = () => speak(words[idx].english);
+  // 键盘左右键切换，方便电脑上翻看
+  document.addEventListener('keydown', e => {
+    if (!words.length) return;
+    if (e.key === 'ArrowLeft') go(idx - 1);
+    if (e.key === 'ArrowRight') go(idx + 1);
+  });
+
+  (async () => {
+    words = await api(`/api/words?grade=${p.grade}&semester=${p.semester}&unit=${p.unit}`);
+    if (!words.length) { showToast('这个单元还没有单词', false); return; }
+    buildThumbs();
+    render();
+  })().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

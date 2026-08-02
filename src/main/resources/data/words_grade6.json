@@ -1,0 +1,1506 @@
+[
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  1,
+        "english":  "country",
+        "chinese":  "国家",
+        "phonetic":  "/\u0027kʌntri/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  1,
+        "english":  "map",
+        "chinese":  "地图",
+        "phonetic":  "/mæp/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  1,
+        "english":  "right",
+        "chinese":  "正确的；对的",
+        "phonetic":  "/raɪt/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  1,
+        "english":  "something",
+        "chinese":  "pron.某事；某物",
+        "phonetic":  "/\u0027sʌmθɪŋ/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  1,
+        "english":  "more than",
+        "chinese":  "多于",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  1,
+        "english":  "million",
+        "chinese":  "num.一百万",
+        "phonetic":  "/\u0027mɪljən/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  1,
+        "english":  "thousand",
+        "chinese":  "num.一千",
+        "phonetic":  "/\u0027θaʊznd/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  1,
+        "english":  "kilometre",
+        "chinese":  "n.公里；千米",
+        "phonetic":  "/\u0027kɪlə,mi:tə; kɪ\u0027lɒmɪtə/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  2,
+        "english":  "shop",
+        "chinese":  "商店",
+        "phonetic":  "/ʃɒp/, /ʃɑ:p/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  2,
+        "english":  "dancing",
+        "chinese":  "跳舞；舞蹈",
+        "phonetic":  "/\u0027dɑ:nsɪŋ/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  2,
+        "english":  "sometimes",
+        "chinese":  "有时；间或",
+        "phonetic":  "/\u0027sʌmtaɪmz/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  2,
+        "english":  "strong",
+        "chinese":  "强壮的",
+        "phonetic":  "/strɒŋ/, /strɔ:ŋ/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  2,
+        "english":  "then",
+        "chinese":  "那时",
+        "phonetic":  "/ðen/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  2,
+        "english":  "ah",
+        "chinese":  "啊[表示惊讶、喜悦、同意等]",
+        "phonetic":  "/ɑ:/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  2,
+        "english":  "Chinatown",
+        "chinese":  "唐人街，中国城",
+        "phonetic":  "/\u0027tʃaɪnətaʊn/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  3,
+        "english":  "doll",
+        "chinese":  "洋娃娃",
+        "phonetic":  "/dɑ:l/; /dɒl/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  3,
+        "english":  "hobby",
+        "chinese":  "业余爱好",
+        "phonetic":  "/\u0027hɒbi/, /\u0027hɑ:bi/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  3,
+        "english":  "stamp",
+        "chinese":  "邮票",
+        "phonetic":  "/stæmp/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  3,
+        "english":  "bicycle",
+        "chinese":  "n.自行车；脚踏车",
+        "phonetic":  "/\u0027baɪsɪkl/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  3,
+        "english":  "collect",
+        "chinese":  "v.收集；采集",
+        "phonetic":  "/kə\u0027lekt/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "sound",
+        "chinese":  "听起来好像",
+        "phonetic":  "/saʊnd/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "special",
+        "chinese":  "特殊的；特别的",
+        "phonetic":  "/\u0027speʃəl/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "race",
+        "chinese":  "赛跑",
+        "phonetic":  "/reɪs/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "Thanksgiving",
+        "chinese":  "感恩节",
+        "phonetic":  "/,θæŋks\u0027gɪvɪŋ/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "football",
+        "chinese":  "足球",
+        "phonetic":  "/\u0027fʊtbɔ:l/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "fly",
+        "chinese":  "放（风筝等）",
+        "phonetic":  "/flaɪ/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "flag",
+        "chinese":  "n.旗；旗帜",
+        "phonetic":  "/flæg/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "meal",
+        "chinese":  "n.早（或午、晚）餐；一餐所吃的食物",
+        "phonetic":  "/mi:l/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "hang",
+        "chinese":  "v.悬挂；垂下",
+        "phonetic":  "/hæŋ/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "lantern",
+        "chinese":  "n.灯笼",
+        "phonetic":  "/\u0027læntə(r)n/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "moon cake",
+        "chinese":  "月饼",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "Flag Day",
+        "chinese":  "（美国）国旗制定纪念日",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "the Dragon Boat Festival",
+        "chinese":  "端午节",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "the Lantern Festival",
+        "chinese":  "元宵节",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  4,
+        "english":  "the Mid-Autumn Festival",
+        "chinese":  "中秋节",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  5,
+        "english":  "age",
+        "chinese":  "年龄",
+        "phonetic":  "/eɪdʒ/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  5,
+        "english":  "candy",
+        "chinese":  "糖果",
+        "phonetic":  "/\u0027kændi/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  5,
+        "english":  "French",
+        "chinese":  "法语",
+        "phonetic":  "/frentʃ/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  5,
+        "english":  "story",
+        "chinese":  "故事",
+        "phonetic":  "/\u0027stɔ:ri/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  5,
+        "english":  "address",
+        "chinese":  "n.住址；地址；通讯处",
+        "phonetic":  "/ə\u0027dres/, /\u0027ædres/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  5,
+        "english":  "Pleased to meet you!",
+        "chinese":  "很高兴见到你！",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  5,
+        "english":  "pen friend",
+        "chinese":  "笔友",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  6,
+        "english":  "often",
+        "chinese":  "时常；常常",
+        "phonetic":  "/\u0027ɒfn/, /\u0027ɔ:fn/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  6,
+        "english":  "knife",
+        "chinese":  "刀",
+        "phonetic":  "/naɪf/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  6,
+        "english":  "chopsticks",
+        "chinese":  "筷子",
+        "phonetic":  "/\u0027tʃɒpstɪks/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  6,
+        "english":  "difficult",
+        "chinese":  "困难",
+        "phonetic":  "/\u0027dɪfɪkəlt/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  6,
+        "english":  "fork",
+        "chinese":  "餐叉",
+        "phonetic":  "/fɔ:(r)k/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  6,
+        "english":  "world",
+        "chinese":  "世界",
+        "phonetic":  "/wɜ:(r)ld/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  6,
+        "english":  "Japanese",
+        "chinese":  "adj.日本的；日本人的；日语的；n.日本人；日语",
+        "phonetic":  "/,dʒæpə\u0027ni:z/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "body",
+        "chinese":  "身体",
+        "phonetic":  "/\u0027bɒdi/, /\u0027bɑ:di/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "snake",
+        "chinese":  "蛇",
+        "phonetic":  "/sneɪk/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "get",
+        "chinese":  "到达",
+        "phonetic":  "/get/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "together",
+        "chinese":  "一起",
+        "phonetic":  "/tə\u0027geðə(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "bamboo",
+        "chinese":  "竹子",
+        "phonetic":  "/,bæm\u0027bu:/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "its",
+        "chinese":  "它的",
+        "phonetic":  "/ɪts/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "lucky",
+        "chinese":  "adj.幸运的",
+        "phonetic":  "/\u0027lʌki/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "believe",
+        "chinese":  "v.相信；认为有可能",
+        "phonetic":  "/bɪ\u0027li:v/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "flute",
+        "chinese":  "长笛",
+        "phonetic":  "/flu:t/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "DVD",
+        "chinese":  "数字影碟",
+        "phonetic":  "/,di: vi: \u0027di:/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "frightened",
+        "chinese":  "adj.惊吓的；害怕的",
+        "phonetic":  "/\u0027fraɪtnd/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  7,
+        "english":  "come out of",
+        "chinese":  "从……中出来",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  8,
+        "english":  "stop",
+        "chinese":  "停下",
+        "phonetic":  "/stɒp/, /stɑ:p/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  8,
+        "english":  "never",
+        "chinese":  "从不",
+        "phonetic":  "/\u0027nevə(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  8,
+        "english":  "clean",
+        "chinese":  "打扫",
+        "phonetic":  "/kli:n/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  8,
+        "english":  "show",
+        "chinese":  "引导；指引",
+        "phonetic":  "/ʃəʊ/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  8,
+        "english":  "camera",
+        "chinese":  "n.照相机；摄影机；摄像机",
+        "phonetic":  "/\u0027kæmərə/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  8,
+        "english":  "long ago",
+        "chinese":  "很久以前",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  8,
+        "english":  "I\u0027d love to",
+        "chinese":  "我很乐意",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  8,
+        "english":  "not really",
+        "chinese":  "不全是，事实上没有",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  9,
+        "english":  "should",
+        "chinese":  "（常用于纠正别人）应该，应当",
+        "phonetic":  "/ʃʊd; ʃəd/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  9,
+        "english":  "around",
+        "chinese":  "遍及；围绕",
+        "phonetic":  "/ə\u0027raʊnd/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  9,
+        "english":  "inside",
+        "chinese":  "adv.\u0026prep.在……里面",
+        "phonetic":  "/ɪn\u0027saɪd/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  9,
+        "english":  "member state",
+        "chinese":  "成员国",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  9,
+        "english":  "all around",
+        "chinese":  "到处，遍及",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  10,
+        "english":  "quiet",
+        "chinese":  "安静的",
+        "phonetic":  "/\u0027kwaɪət/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  10,
+        "english":  "close",
+        "chinese":  "关；关闭",
+        "phonetic":  "/kləʊs/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  10,
+        "english":  "problem",
+        "chinese":  "问题",
+        "phonetic":  "/\u0027prɒbləm/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  10,
+        "english":  "cross",
+        "chinese":  "v.横过；越过",
+        "phonetic":  "/krɒs/, /krɔ:s/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  10,
+        "english":  "rule",
+        "chinese":  "n.规则；规章",
+        "phonetic":  "/ru:l/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  10,
+        "english":  "line",
+        "chinese":  "n.行；排",
+        "phonetic":  "/laɪn/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  10,
+        "english":  "librarian",
+        "chinese":  "图书管理员；图书馆馆长",
+        "phonetic":  "/laɪ\u0027breəriən/"
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  10,
+        "english":  "No problem.",
+        "chinese":  "没问题。",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  1,
+        "unit":  10,
+        "english":  "stand in line",
+        "chinese":  "排队",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  1,
+        "english":  "look",
+        "chinese":  "看；瞧",
+        "phonetic":  "/lʊk/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  1,
+        "english":  "cola",
+        "chinese":  "可乐",
+        "phonetic":  "/\u0027kəʊlə/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  1,
+        "english":  "enjoy",
+        "chinese":  "享受……乐趣；喜爱",
+        "phonetic":  "/ɪn\u0027dʒɔɪ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  1,
+        "english":  "Be careful!",
+        "chinese":  "当心！",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  1,
+        "english":  "dollar",
+        "chinese":  "美元、加拿大元(货币单位）",
+        "phonetic":  "/\u0027dɒlə/, /\u0027dɑ:lər/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  1,
+        "english":  "careful",
+        "chinese":  "adj.小心的；细致的；精心的；慎重的",
+        "phonetic":  "/\u0027keəfl/, /\u0027kerfl/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  1,
+        "english":  "cent",
+        "chinese":  "n.分；分币",
+        "phonetic":  "/sent/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  1,
+        "english":  "cashier",
+        "chinese":  "收银员",
+        "phonetic":  "/kæ\u0027ʃɪə(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  2,
+        "english":  "like",
+        "chinese":  "像……那样",
+        "phonetic":  "/laɪk/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  2,
+        "english":  "duck",
+        "chinese":  "鸭子",
+        "phonetic":  "/dʌk/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  2,
+        "english":  "stay",
+        "chinese":  "保持",
+        "phonetic":  "/steɪ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  2,
+        "english":  "dry",
+        "chinese":  "adj.干燥的",
+        "phonetic":  "/draɪ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  2,
+        "english":  "later",
+        "chinese":  "adv.以后",
+        "phonetic":  "/\u0027leɪtə(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  2,
+        "english":  "cloud",
+        "chinese":  "n.云；云朵",
+        "phonetic":  "/klaʊd/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  2,
+        "english":  "to go",
+        "chinese":  "剩余",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  2,
+        "english":  "look like",
+        "chinese":  "看起来像……",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  2,
+        "english":  "pond",
+        "chinese":  "n.池塘",
+        "phonetic":  "/pɒnd/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  3,
+        "english":  "rabbit",
+        "chinese":  "兔子",
+        "phonetic":  "/\u0027ræbɪt/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  3,
+        "english":  "everyone",
+        "chinese":  "每人",
+        "phonetic":  "/\u0027evriwʌn/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  3,
+        "english":  "just",
+        "chinese":  "正好；恰好",
+        "phonetic":  "/dʒʌst/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  3,
+        "english":  "cow",
+        "chinese":  "母牛；奶牛",
+        "phonetic":  "/kaʊ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  3,
+        "english":  "cry",
+        "chinese":  "哭",
+        "phonetic":  "/kraɪ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  3,
+        "english":  "blow",
+        "chinese":  "v.吹",
+        "phonetic":  "/bləʊ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  3,
+        "english":  "shine",
+        "chinese":  "v.发光；照耀",
+        "phonetic":  "/ʃaɪn/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  3,
+        "english":  "fly away",
+        "chinese":  "飞走",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  4,
+        "english":  "balloon",
+        "chinese":  "气球",
+        "phonetic":  "/bə\u0027lu:n/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  4,
+        "english":  "mess",
+        "chinese":  "n.杂乱；不整洁",
+        "phonetic":  "/mes/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  4,
+        "english":  "stairs",
+        "chinese":  "n.[pl.]楼梯",
+        "phonetic":  "/steəz/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  5,
+        "english":  "time",
+        "chinese":  "时间",
+        "phonetic":  "/taɪm/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  5,
+        "english":  "third",
+        "chinese":  "（3rd）第三的",
+        "phonetic":  "/θɜ:(r)d/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  5,
+        "english":  "bark",
+        "chinese":  "吠，叫",
+        "phonetic":  "/bɑ:k/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  5,
+        "english":  "play",
+        "chinese":  "踢；玩；参加（体育运动）",
+        "phonetic":  "/pleɪ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  5,
+        "english":  "nothing",
+        "chinese":  "没有什么",
+        "phonetic":  "/\u0027nʌθɪŋ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  5,
+        "english":  "loudly",
+        "chinese":  "adv.喧闹地；大声地；响亮地",
+        "phonetic":  "/\u0027laʊdli/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "first",
+        "chinese":  "（1st）第一的",
+        "phonetic":  "/fɜ:(r)st/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "home",
+        "chinese":  "/həʊm 家",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "paper",
+        "chinese":  "纸",
+        "phonetic":  "/\u0027peɪpə(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "finish",
+        "chinese":  "完成；做好",
+        "phonetic":  "/\u0027fɪnɪʃ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "national",
+        "chinese":  "国家的",
+        "phonetic":  "/\u0027næʃnəl/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "space",
+        "chinese":  "太空",
+        "phonetic":  "/speɪs/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "model",
+        "chinese":  "n.模型",
+        "phonetic":  "/\u0027mɒdl/, /\u0027mɑ:dl/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "interested",
+        "chinese":  "adj.感兴趣的",
+        "phonetic":  "/\u0027ɪntrəstɪd/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "decide",
+        "chinese":  "v.决定；选定",
+        "phonetic":  "/dɪ\u0027saɪd/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "bring back",
+        "chinese":  "恢复；使想起；归还",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "seed",
+        "chinese":  "n.种子",
+        "phonetic":  "/si:d/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "spaceship",
+        "chinese":  "n.宇宙飞船",
+        "phonetic":  "/\u0027speɪsʃɪp/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "got",
+        "chinese":  "（get的过去式）得到",
+        "phonetic":  "/gɒt/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "taikonaut",
+        "chinese":  "（中国的）太空人，宇航员",
+        "phonetic":  "/\u0027taikɔnɔ:t/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  6,
+        "english":  "brought",
+        "chinese":  "（bring的过去式）带来",
+        "phonetic":  "/brɔ:t/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "October",
+        "chinese":  "十月",
+        "phonetic":  "/ɒk\u0027təʊbə/, /ɑ:k\u0027təʊbər/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "all over",
+        "chinese":  "到处；各处",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "proud",
+        "chinese":  "自豪的；骄傲的",
+        "phonetic":  "/praʊd/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "live",
+        "chinese":  "居住",
+        "phonetic":  "/lɪv/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "letter",
+        "chinese":  "信",
+        "phonetic":  "/\u0027letə(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "spell",
+        "chinese":  "v.用字母拼；拼写",
+        "phonetic":  "/spel/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "about",
+        "chinese":  "prep.关于",
+        "phonetic":  "/ə\u0027baʊt/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "as",
+        "chinese":  "prep.\u0026adv.作为；当作",
+        "phonetic":  "/æz, əz/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "flew",
+        "chinese":  "v.飞（过去式）",
+        "phonetic":  "/flu:/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "became",
+        "chinese":  "v.开始变得；变成（过去式）",
+        "phonetic":  "/bɪ\u0027keɪm/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "video",
+        "chinese":  "n.录像带；录像",
+        "phonetic":  "/\u0027vɪdiəʊ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "herself",
+        "chinese":  "pron.（she的反身代词）她自己",
+        "phonetic":  "/hɜ:(r)\u0027self/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "born",
+        "chinese":  "v.出生adj.天生的",
+        "phonetic":  "/bɔ:(r)n/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "role model",
+        "chinese":  "n.楷模；行为榜样",
+        "phonetic":  "/rəʊl \u0027mɒdl/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "someday",
+        "chinese":  "有朝一日",
+        "phonetic":  "/\u0027sʌm,deɪ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  7,
+        "english":  "spent",
+        "chinese":  "（spend的过去式）度过",
+        "phonetic":  "/spent/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "with",
+        "chinese":  "和……一起",
+        "phonetic":  "/wɪð, wɪθ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "more",
+        "chinese":  "更多的",
+        "phonetic":  "/mɔ:(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "raincoat",
+        "chinese":  "雨衣",
+        "phonetic":  "/\u0027reɪnkəʊt/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "cup",
+        "chinese":  "n.杯子",
+        "phonetic":  "/kʌp/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "baseball",
+        "chinese":  "n.棒球",
+        "phonetic":  "/\u0027beɪsbɔ:l/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "mistake",
+        "chinese":  "n.错误；失误",
+        "phonetic":  "/mɪ\u0027steɪk/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "smile",
+        "chinese":  "v.\u0026n.笑；微笑",
+        "phonetic":  "/smaɪl/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "said",
+        "chinese":  "（say的过去式）说",
+        "phonetic":  "/sed/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "make mistakes",
+        "chinese":  "犯错误",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  8,
+        "english":  "planned",
+        "chinese":  "（plan的过去式）计划",
+        "phonetic":  "/plænd/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "what",
+        "chinese":  "什么",
+        "phonetic":  "/wɒt/, /wɑ:t/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "wonderful",
+        "chinese":  "极好的；了不起的",
+        "phonetic":  "/\u0027wʌndə(r)fl/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "keep",
+        "chinese":  "保持某种状态",
+        "phonetic":  "/ki:p/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "wish",
+        "chinese":  "v.希望",
+        "phonetic":  "/wɪʃ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "message",
+        "chinese":  "n.信息；消息",
+        "phonetic":  "/\u0027mesɪdʒ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "primary",
+        "chinese":  "adj.最初的；最早的",
+        "phonetic":  "/\u0027praɪməri/, /\u0027praɪmeri/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "primary school",
+        "chinese":  "小学",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "future",
+        "chinese":  "n.将来；未来",
+        "phonetic":  "/\u0027fju:tʃə(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "joy",
+        "chinese":  "n.高兴；愉快",
+        "phonetic":  "/dʒɔɪ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "forever",
+        "chinese":  "adv.永远",
+        "phonetic":  "/fər\u0027evə(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "happiness",
+        "chinese":  "幸福，快乐",
+        "phonetic":  "/\u0027hæpɪnəs/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  9,
+        "english":  "best wishes",
+        "chinese":  "最好的祝福",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "classmate",
+        "chinese":  "同班同学",
+        "phonetic":  "/\u0027klɑ:smeɪt/, /\u0027klæsmeɪt/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "September",
+        "chinese":  "九月",
+        "phonetic":  "/sep\u0027tembə(r)/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "leave",
+        "chinese":  "离开",
+        "phonetic":  "/li:v/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "excited",
+        "chinese":  "兴奋的；激动的",
+        "phonetic":  "/ɪk\u0027saɪtɪd/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "little",
+        "chinese":  "小的",
+        "phonetic":  "/\u0027lɪtl/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "each other",
+        "chinese":  "相互",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "middle",
+        "chinese":  "adj.中间的n.中间",
+        "phonetic":  "/\u0027mɪdl/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "middle school",
+        "chinese":  "n.中学；初中",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "same",
+        "chinese":  "adj.相同的",
+        "phonetic":  "/seɪm/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "geography",
+        "chinese":  "n.地理（学）",
+        "phonetic":  "/dʒi\u0027ɒgrəfi/, /dʒi\u0027ɑ:grəfi/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "chemistry",
+        "chinese":  "n.化学",
+        "phonetic":  "/\u0027kemɪstri/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "physics",
+        "chinese":  "n.物理；物理学",
+        "phonetic":  "/\u0027fɪzɪks/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "speech",
+        "chinese":  "n.讲话；发言",
+        "phonetic":  "/spi:tʃ/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "at the same time",
+        "chinese":  "同时；一起",
+        "phonetic":  ""
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "practise",
+        "chinese":  "v.从事",
+        "phonetic":  "/\u0027præktɪs/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "sometime",
+        "chinese":  "某个时候",
+        "phonetic":  "/\u0027sʌmtaɪm/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "spoke",
+        "chinese":  "（speak的过去式）说某种语言",
+        "phonetic":  "/spəʊk/"
+    },
+    {
+        "grade":  6,
+        "semester":  2,
+        "unit":  10,
+        "english":  "keep on",
+        "chinese":  "继续",
+        "phonetic":  ""
+    }
+]

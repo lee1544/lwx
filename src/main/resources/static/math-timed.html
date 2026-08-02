@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>限时挑战 - 李文馨学数学</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>⏱️ 限时挑战</h1></div>
+
+  <!-- 开始前 -->
+  <div class="panel center" id="startStage">
+    <div style="font-size:60px">⏱️</div>
+    <h2>60 秒冲刺</h2>
+    <div class="mt16" style="font-size:17px;color:var(--ink-soft)">
+      60 秒内做对越多，得到的星星越多！<br>三种题型随机混合，准备好了吗？
+    </div>
+    <div class="mt16">
+      <a class="btn btn-green" id="startBtn">🚀 开始挑战</a>
+      <a class="btn" href="math.html">🏠 返回</a>
+    </div>
+  </div>
+
+  <!-- 答题中 -->
+  <div class="panel center" id="quizStage" style="display:none">
+    <div class="timed-bar">
+      <div class="timed-time" id="time">60</div>
+      <div class="timed-score">✅ <span id="doneRight">0</span> · ⭐ <span id="doneStars">0</span></div>
+    </div>
+    <div class="math-card">
+      <div class="math-problem"><span id="problem"></span> = ?</div>
+      <input class="math-answer" id="answer" type="text" inputmode="none" readonly placeholder="?">
+    </div>
+    <div class="keypad" id="keypad">
+      <div class="key" data-k="1">1</div>
+      <div class="key" data-k="2">2</div>
+      <div class="key" data-k="3">3</div>
+      <div class="key" data-k="4">4</div>
+      <div class="key" data-k="5">5</div>
+      <div class="key" data-k="6">6</div>
+      <div class="key" data-k="7">7</div>
+      <div class="key" data-k="8">8</div>
+      <div class="key" data-k="9">9</div>
+      <div class="key" data-k=".">.</div>
+      <div class="key" data-k="0">0</div>
+      <div class="key key-del" data-k="del">⌫</div>
+      <div class="key key-ok" data-k="ok" style="grid-column: span 3">✓ 确定</div>
+    </div>
+  </div>
+
+  <!-- 结束 -->
+  <div class="panel center" id="resultStage" style="display:none">
+    <div style="font-size:60px" id="resultEmoji">🎉</div>
+    <h2 id="resultTitle"></h2>
+    <div class="mt16" style="font-size:18px" id="resultDetail"></div>
+    <div class="mt16">
+      <a class="btn btn-green" id="againBtn">🔁 再来一次</a>
+      <a class="btn" href="math.html">🏠 返回</a>
+    </div>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+  const DURATION = 60;
+  let pool = [], idx = 0, timeLeft = DURATION, timer = null;
+  let rightCount = 0, starCount = 0, answered = 0, locked = false;
+  const answerEl = document.getElementById('answer');
+  const stages = { start: 'startStage', quiz: 'quizStage', result: 'resultStage' };
+
+  function showStage(name) {
+    Object.values(stages).forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById(stages[name]).style.display = '';
+  }
+
+  async function loadPool() {
+    const types = ['DECIMAL', 'INTEGER', 'SMART'];
+    const batches = await Promise.all(
+      types.map(t => api(`/api/math/problems?type=${t}&level=2&count=15`))
+    );
+    pool = batches.flat();
+    pool.sort(() => Math.random() - 0.5);
+  }
+
+  function renderProblem() {
+    if (idx >= pool.length) { idx = 0; pool.sort(() => Math.random() - 0.5); } // 题目用完循环
+    document.getElementById('problem').textContent = pool[idx].problem;
+    answerEl.value = '';
+    locked = false;
+  }
+
+  function input(k) {
+    if (locked) return;
+    if (k === 'del') { answerEl.value = answerEl.value.slice(0, -1); return; }
+    if (k === 'ok') { submit(); return; }
+    if (k === '.' && answerEl.value.includes('.')) return;
+    if (answerEl.value.length >= 10) return;
+    answerEl.value += k;
+  }
+
+  async function submit() {
+    if (locked || !answerEl.value || timeLeft <= 0) return;
+    locked = true;
+    const p = pool[idx];
+    const card = document.querySelector('.math-card');
+    try {
+      const r = await api('/api/math/answer', {
+        method: 'POST',
+        body: JSON.stringify({
+          problem: p.problem, answer: p.answer, type: p.type,
+          level: p.level, userAnswer: answerEl.value,
+        }),
+      });
+      answered++;
+      if (r.correct) {
+        rightCount++; starCount += r.starsEarned;
+        document.getElementById('doneRight').textContent = rightCount;
+        document.getElementById('doneStars').textContent = starCount;
+        card.classList.add('flash-ok');
+      } else {
+        card.classList.add('flash-err');
+      }
+    } catch (e) {
+      showToast(e.message, false);
+    }
+    setTimeout(() => {
+      card.classList.remove('flash-ok', 'flash-err');
+      idx++;
+      if (timeLeft > 0) renderProblem();
+    }, 350);
+  }
+
+  function tick() {
+    timeLeft--;
+    document.getElementById('time').textContent = timeLeft;
+    if (timeLeft <= 10) document.getElementById('time').classList.add('urgent');
+    if (timeLeft <= 0) finish();
+  }
+
+  function finish() {
+    clearInterval(timer);
+    locked = true;
+    document.getElementById('resultEmoji').textContent = rightCount >= 15 ? '🏆' : (rightCount >= 8 ? '🌟' : '💪');
+    document.getElementById('resultTitle').textContent = `60 秒做对 ${rightCount} 题！`;
+    document.getElementById('resultDetail').innerHTML =
+      `共作答 ${answered} 题 · 获得 <b>${starCount}</b> 颗星星 ⭐`;
+    showStage('result');
+    if (starCount > 0) celebrate(starCount);
+  }
+
+  function startGame() {
+    idx = 0; timeLeft = DURATION; rightCount = 0; starCount = 0; answered = 0;
+    document.getElementById('time').textContent = DURATION;
+    document.getElementById('time').classList.remove('urgent');
+    document.getElementById('doneRight').textContent = '0';
+    document.getElementById('doneStars').textContent = '0';
+    showStage('quiz');
+    renderProblem();
+    clearInterval(timer);
+    timer = setInterval(tick, 1000);
+  }
+
+  document.getElementById('keypad').onclick = e => {
+    const key = e.target.closest('.key'); if (key) input(key.dataset.k);
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key >= '0' && e.key <= '9') input(e.key);
+    else if (e.key === '.') input('.');
+    else if (e.key === 'Backspace') input('del');
+    else if (e.key === 'Enter') input('ok');
+  });
+
+  document.getElementById('startBtn').onclick = async () => {
+    try {
+      if (!pool.length) await loadPool();
+      startGame();
+    } catch (e) { showToast(e.message, false); }
+  };
+  document.getElementById('againBtn').onclick = startGame;
+</script>
+</body>
+</html>

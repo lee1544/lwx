@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数学错题本 - 李文馨背单词</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>📕 数学错题本</h1></div>
+  <div class="panel">
+    <div class="center" style="margin-bottom:10px">
+      <button class="btn btn-green" id="toggleBtn" style="font-size:15px;padding:8px 18px">🏆 查看已消灭的历史错题</button>
+    </div>
+    <div id="list"></div>
+    <div class="center mt16">
+      <a class="btn btn-red" id="battleBtn" href="math-quiz.html?scope=wrong">🔥 错题重练</a>
+      <a class="btn" href="math.html">🏠 返回</a>
+    </div>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+  let mode = 'active'; // active=待消灭 / history=已消灭
+  const listEl = document.getElementById('list');
+  const battleBtn = document.getElementById('battleBtn');
+  const toggleBtn = document.getElementById('toggleBtn');
+
+  function renderActive(items) {
+    battleBtn.style.display = '';
+    if (!items.length) {
+      listEl.innerHTML = '<div class="center" style="font-size:22px">🎉 太棒了，一道错题都没有！</div>';
+      battleBtn.style.display = 'none';
+      return;
+    }
+    listEl.innerHTML = items.map(w => `
+      <div class="unit-row" style="font-size:18px">
+        <span style="min-width:130px;font-weight:bold;color:#ff8c42">${w.problem}</span>
+        <span style="flex:1">= ${w.answer}</span>
+        <span style="color:#ef767a">错 ${w.wrongCount} 次</span>
+        <span style="color:#6dc36d">还差 ${w.remainToResolve} 次连对</span>
+      </div>`).join('');
+  }
+
+  function renderHistory(items) {
+    battleBtn.style.display = 'none';
+    if (!items.length) {
+      listEl.innerHTML = '<div class="center" style="font-size:22px">📭 还没有已消灭的历史错题</div>';
+      return;
+    }
+    listEl.innerHTML = items.map(w => `
+      <div class="unit-row" style="font-size:18px">
+        <span style="min-width:130px;font-weight:bold;color:#6dc36d">${w.problem}</span>
+        <span style="flex:1">= ${w.answer}</span>
+        <span style="color:#ef767a">错 ${w.wrongCount} 次</span>
+        <span style="color:#52b788">✓ 已消灭 ${w.resolvedAt || ''}</span>
+      </div>`).join('');
+  }
+
+  async function load() {
+    const url = mode === 'active' ? '/api/math/wrongbook' : '/api/math/wrongbook/resolved';
+    const items = await api(url);
+    if (mode === 'active') renderActive(items);
+    else renderHistory(items);
+    toggleBtn.textContent = mode === 'active' ? '🏆 查看已消灭的历史错题' : '🔥 回到当前错题本';
+  }
+
+  toggleBtn.onclick = () => {
+    mode = mode === 'active' ? 'history' : 'active';
+    load().catch(e => showToast(e.message, false));
+  };
+
+  load().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

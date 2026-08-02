@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数学口算 - 李文馨背单词</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>🌟 李文馨学数学 🌟</h1></div>
+
+  <div class="switch-wrap">
+    <div class="subject-switch">
+      <a class="en" href="index.html">📖 背单词</a>
+      <a class="active math" href="math.html">🔢 学数学</a>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="item"><div class="num" id="stars">-</div>⭐ 星星</div>
+    <div class="item clickable" id="streakItem"><div class="hint-corner">ⓘ</div><div class="num" id="streak">-</div>🔥 连续打卡</div>
+    <div class="item clickable" id="todayItem"><div class="hint-corner">ⓘ</div><div class="num" id="today">-</div>✏️ 今日已做</div>
+    <div class="item clickable" id="accItem"><div class="hint-corner">ⓘ</div><div class="num" id="accuracy">-</div>🎯 今日正确</div>
+  </div>
+
+  <a class="daily-banner mode-math-banner" href="math-challenge.html" id="challengeBanner">
+    <span class="daily-icon">⚡</span>
+    <span class="daily-text">
+      <b>口算闯关：每关 10 题</b>
+      <small id="challengeStatus">点这里开始闯关 →</small>
+    </span>
+    <span class="daily-badge" id="challengeBadge">🔥</span>
+  </a>
+
+  <div class="panel">
+    <h3>选择题型</h3>
+    <div class="type-pick" id="typePick">
+      <div class="chip active" data-type="DECIMAL">小数乘除</div>
+      <div class="chip" data-type="INTEGER">整数四则</div>
+      <div class="chip" data-type="SMART">凑整巧算</div>
+    </div>
+    <h3 class="mt16">选择难度</h3>
+    <div class="level-pick" id="levelPick">
+      <div class="chip" data-level="1">简单</div>
+      <div class="chip active" data-level="2">中等</div>
+      <div class="chip" data-level="3">挑战</div>
+    </div>
+  </div>
+
+  <div class="mode-grid">
+    <a class="mode-btn mode-card" id="startBtn">✍️ 开始练习<span class="mode-sub">每组 10 题</span></a>
+    <a class="mode-btn mode-timed" href="math-timed.html">⏱️ 限时挑战<span class="mode-sub">60 秒冲刺</span></a>
+    <a class="mode-btn mode-wrong" href="math-wrong.html">📕 数学错题本<span class="mode-sub" id="wrongSub"></span></a>
+  </div>
+
+  <div class="panel">
+    <h3>累计正确率 <small style="font-weight:400;color:var(--ink-soft)">（点数字看详情）</small></h3>
+    <div class="unit-row acc-clickable" id="accRow">
+      <span>总正确率</span>
+      <div class="progress-track"><div class="progress-fill" id="totalFill" style="width:0%"></div></div>
+      <span id="totalAcc">-</span>
+    </div>
+  </div>
+
+  <a class="report-entry" href="math-report.html">📊 家长报告：题型强弱 · 易错题 TOP</a>
+
+  <div class="center mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
+</div>
+
+<!-- 正确率详情弹窗 -->
+<div class="modal-mask" id="accModal" style="display:none" onclick="closeAccModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span>📊 正确率详情</span><button class="modal-close" onclick="closeAccModal()">✕</button></div>
+    <div id="accBody"></div>
+    <div class="acc-more"><a class="btn btn-green" href="math-wrong.html">📕 去错题本看全部</a></div>
+  </div>
+</div>
+
+<!-- 打卡历史弹窗 -->
+<div class="modal-mask" id="checkinModal" style="display:none" onclick="closeCheckinModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span>🔥 打卡历史</span><button class="modal-close" onclick="closeCheckinModal()">✕</button></div>
+    <div id="checkinBody"></div>
+  </div>
+</div>
+
+<!-- 今日做题记录弹窗 -->
+<div class="modal-mask" id="todayModal" style="display:none" onclick="closeTodayModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span>✏️ 今日做题记录</span><button class="modal-close" onclick="closeTodayModal()">✕</button></div>
+    <div id="todayBody"></div>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+  let type = 'DECIMAL', level = 2;
+
+  document.getElementById('typePick').onclick = e => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    document.querySelectorAll('#typePick .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    type = chip.dataset.type;
+  };
+  document.getElementById('levelPick').onclick = e => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    document.querySelectorAll('#levelPick .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    level = +chip.dataset.level;
+  };
+  document.getElementById('startBtn').onclick = () =>
+    location.href = `math-quiz.html?type=${type}&level=${level}`;
+
+  (async () => {
+    const s = await api('/api/math/stat');
+    document.getElementById('stars').textContent = s.totalStars;
+    document.getElementById('streak').textContent = s.streakDays;
+    document.getElementById('today').textContent = s.todayCount;
+    document.getElementById('accuracy').textContent = s.todayAccuracy + '%';
+    document.getElementById('totalAcc').textContent = s.totalAccuracy + '%';
+    document.getElementById('totalFill').style.width = s.totalAccuracy + '%';
+    document.getElementById('wrongSub').textContent = s.wrongCount > 0 ? `待消灭 ${s.wrongCount}` : '全清空';
+  })().catch(e => showToast(e.message, false));
+
+  // 闯关状态
+  api('/api/math/challenge/current').then(t => {
+    if (t.completed) {
+      document.getElementById('challengeStatus').textContent = `第 ${t.taskNo} 关已通关，点这里开下一关 →`;
+      document.getElementById('challengeBadge').textContent = '🚀';
+    } else {
+      document.getElementById('challengeStatus').textContent = `第 ${t.taskNo} 关进行中，点这里继续 →`;
+      document.getElementById('challengeBadge').textContent = '🔥';
+    }
+  }).catch(() => {});
+
+  // 正确率详情弹窗
+  function closeAccModal() {
+    document.getElementById('accModal').style.display = 'none';
+  }
+  async function openAccModal() {
+    document.getElementById('accBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink-soft)">加载中…</div>';
+    document.getElementById('accModal').style.display = 'flex';
+    try {
+      const d = await api('/api/math/accuracy-detail');
+      document.getElementById('accBody').innerHTML = renderAccDetail(d);
+    } catch (_) {
+      document.getElementById('accBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--red-deep)">加载失败，再试一次</div>';
+    }
+  }
+  function renderAccDetail(d) {
+    const summary = (t, c, w, a) =>
+      `做题 <b>${t}</b> 题 · 答对 <b style="color:var(--green-deep)">${c}</b> · 答错 <b style="color:var(--red-deep)">${w}</b>（正确率 ${a}%）`;
+    let html = '';
+    html += `<div class="acc-sec"><div class="acc-sec-title">📅 今日</div><div class="acc-summary">${summary(d.todayTotal, d.todayCorrect, d.todayWrong, d.todayAccuracy)}</div></div>`;
+    html += `<div class="acc-sec-title">今日错题（${d.todayWrongs.length}）</div>`;
+    html += d.todayWrongs.length
+      ? d.todayWrongs.map(w => `
+        <div class="acc-item">
+          <div class="acc-main"><b>${w.problem}</b> = ${w.answer}<div class="acc-sub">你答 ${w.userAnswer} · ${w.typeName} Lv.${w.level} · ${w.wrongAt}</div></div>
+          <span class="acc-wrong">错 ${w.wrongCount} 次</span>
+        </div>`).join('')
+      : '<div class="acc-empty">今天没有错题 🎉</div>';
+    html += `<div class="acc-sec"><div class="acc-sec-title">📚 累计</div><div class="acc-summary">${summary(d.totalTotal, d.totalCorrect, d.totalWrong, d.totalAccuracy)}</div></div>`;
+    html += `<div class="acc-sec-title">错题本（未消灭 ${d.bookWrongs.length}）</div>`;
+    html += d.bookWrongs.length
+      ? d.bookWrongs.map(w => `
+        <div class="acc-item">
+          <div class="acc-main"><b>${w.problem}</b> = ${w.answer}<div class="acc-sub">${w.typeName} Lv.${w.level}</div></div>
+          <span class="acc-wrong">错 ${w.wrongCount} 次</span>
+        </div>`).join('')
+      : '<div class="acc-empty">错题本已清空 🎉</div>';
+    return html;
+  }
+  document.getElementById('accItem').onclick = openAccModal;
+  document.getElementById('accRow').onclick = openAccModal;
+
+  // 打卡历史弹窗（数学独立统计）
+  function closeCheckinModal() {
+    document.getElementById('checkinModal').style.display = 'none';
+  }
+  async function openCheckinModal() {
+    document.getElementById('checkinBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink-soft)">加载中…</div>';
+    document.getElementById('checkinModal').style.display = 'flex';
+    try {
+      const d = await api('/api/math/checkin-history');
+      document.getElementById('checkinBody').innerHTML = renderCheckin(d);
+    } catch (_) {
+      document.getElementById('checkinBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--red-deep)">加载失败，再试一次</div>';
+    }
+  }
+  function renderCheckin(d) {
+    const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    let html = `<div class="acc-summary">🔥 连续打卡 <b>${d.streakDays}</b> 天 · 累计打卡 <b>${d.totalCheckinDays}</b> 天</div>`;
+    html += '<div class="acc-sec-title">最近打卡记录（按日期倒序）</div>';
+    if (!d.days.length) {
+      html += '<div class="acc-empty">还没有打卡记录，去练一组吧 💪</div>';
+    } else {
+      html += d.days.map(day => {
+        const dt = new Date(day.date + 'T00:00:00');
+        const label = `${dt.getMonth() + 1}月${dt.getDate()}日 ${week[dt.getDay()]}`;
+        return `<div class="acc-item">
+          <div class="acc-main"><b>${label}</b><div class="acc-sub">✅ 已打卡</div></div>
+          <span class="acc-wrong" style="color:var(--green-deep)">做题 ${day.answerCount} 题</span>
+        </div>`;
+      }).join('');
+    }
+    return html;
+  }
+  document.getElementById('streakItem').onclick = openCheckinModal;
+
+  // 今日做题记录弹窗
+  function closeTodayModal() {
+    document.getElementById('todayModal').style.display = 'none';
+  }
+  async function openTodayModal() {
+    document.getElementById('todayBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink-soft)">加载中…</div>';
+    document.getElementById('todayModal').style.display = 'flex';
+    try {
+      const d = await api('/api/math/today-logs');
+      document.getElementById('todayBody').innerHTML = renderToday(d);
+    } catch (_) {
+      document.getElementById('todayBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--red-deep)">加载失败，再试一次</div>';
+    }
+  }
+  function renderToday(d) {
+    let html = `<div class="acc-summary">✏️ 今日做题 <b>${d.todayTotal}</b> 题</div>`;
+    if (!d.problems.length) {
+      html += '<div class="acc-empty" style="margin-top:12px">今天还没做题，去练一组吧 💪</div>';
+      return html;
+    }
+    html += d.problems.map(p => `
+      <div class="acc-item" style="margin-top:8px">
+        <div class="acc-main">
+          <b>${p.problem}</b> = ${p.answer}
+          <div class="acc-sub">你答 ${p.userAnswer} · ${p.typeName} Lv.${p.level} · ${p.time}</div>
+        </div>
+        ${p.correct
+          ? '<span style="color:var(--green-deep);font-weight:800;white-space:nowrap">✓ 对</span>'
+          : '<span style="color:var(--red-deep);font-weight:800;white-space:nowrap">✗ 错</span>'}
+      </div>`).join('');
+    return html;
+  }
+  document.getElementById('todayItem').onclick = openTodayModal;
+</script>
+</body>
+</html>

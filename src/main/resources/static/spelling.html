@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拼写练习</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>✏️ 拼写练习</h1></div>
+  <div class="panel center" id="panel">
+    <div id="counter" class="counter-chip"></div>
+    <div class="mt16" style="font-size:28px" id="chinese"></div>
+    <div class="mt16" style="font-size:20px;color:#999" id="hint"></div>
+    <div class="mt16">
+      <input type="text" id="input" autocomplete="off" placeholder="输入英文单词，回车提交">
+    </div>
+    <div class="mt16">
+      <button class="btn" id="listenBtn">🔊 再听一遍</button>
+      <button class="btn btn-green" id="submitBtn">提交</button>
+    </div>
+    <div class="mt16" id="scoreLine"></div>
+    <div class="mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+  const p = getScopeParams();
+  let questions = [], idx = 0, gotStars = 0, locked = false;
+  const input = document.getElementById('input');
+
+  function render() {
+    if (idx >= questions.length) {
+      document.getElementById('panel').innerHTML =
+        `<h2>🎉 挑战完成！共获得 ${gotStars} ⭐</h2><div class="mt16"><a class="btn" href="index.html">🏠 回首页</a></div>`;
+      return;
+    }
+    locked = false;
+    const q = questions[idx];
+    document.getElementById('counter').textContent = `${idx + 1} / ${questions.length}`;
+    document.getElementById('chinese').textContent = q.chinese;
+    document.getElementById('hint').textContent =
+      `提示：${q.firstLetter}${'_'.repeat(q.wordLength - 1)}（${q.wordLength} 个字母）`;
+    input.value = '';
+    input.focus();
+    setTimeout(() => speak(q.english), 300);
+  }
+
+  async function submit() {
+    if (locked || !input.value.trim()) return;
+    locked = true;
+    const q = questions[idx];
+    const correct = input.value.trim().toLowerCase() === q.english.toLowerCase();
+    const r = await submitAnswer(q.wordId, 'SPELLING', correct);
+    if (correct) {
+      gotStars += r.starsEarned;
+      celebrate(r.starsEarned);
+      if (r.wrongResolved) showToast('太棒了，消灭一个错词！', true);
+    } else {
+      showToast(`正确拼写：${q.english}`, false);
+      speak(q.english);
+    }
+    document.getElementById('scoreLine').textContent = `本轮已获得 ${gotStars} ⭐`;
+    setTimeout(() => { idx++; render(); }, 1400);
+  }
+  document.getElementById('submitBtn').onclick = submit;
+  document.getElementById('listenBtn').onclick = () => { if (idx < questions.length) speak(questions[idx].english); };
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+
+  (async () => {
+    questions = await api(`/api/quiz?mode=spelling&grade=${p.grade}&semester=${p.semester}&unit=${p.unit}&count=10`);
+    render();
+  })().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>口算闯关 - 李文馨学数学</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>⚡ 口算闯关</h1></div>
+
+  <!-- 答题阶段 -->
+  <div class="panel center" id="quizStage" style="display:none">
+    <div id="progress" class="counter-chip"></div>
+    <div class="math-card">
+      <div class="math-problem"><span id="problem"></span> = ?</div>
+      <input class="math-answer" id="answer" type="text" inputmode="none" readonly placeholder="?">
+    </div>
+    <div class="keypad" id="keypad">
+      <div class="key" data-k="1">1</div>
+      <div class="key" data-k="2">2</div>
+      <div class="key" data-k="3">3</div>
+      <div class="key" data-k="4">4</div>
+      <div class="key" data-k="5">5</div>
+      <div class="key" data-k="6">6</div>
+      <div class="key" data-k="7">7</div>
+      <div class="key" data-k="8">8</div>
+      <div class="key" data-k="9">9</div>
+      <div class="key" data-k=".">.</div>
+      <div class="key" data-k="0">0</div>
+      <div class="key key-del" data-k="del">⌫</div>
+      <div class="key key-ok" data-k="ok" style="grid-column: span 3">✓ 确定</div>
+    </div>
+    <div class="mt16"><a class="btn" href="math.html">🏠 返回</a></div>
+  </div>
+
+  <!-- 成绩单阶段 -->
+  <div class="panel center" id="resultStage" style="display:none">
+    <div style="font-size:60px" id="resultEmoji">🏆</div>
+    <h2 id="resultTitle"></h2>
+    <div class="mt16" id="resultDetail" style="font-size:18px;color:var(--ink-soft)"></div>
+    <div id="resultList" style="margin-top:14px;text-align:left"></div>
+    <div class="mt16">
+      <a class="btn btn-green" id="nextBtn" style="display:none">🚀 开始下一关</a>
+      <a class="btn" href="math.html">🏠 返回</a>
+    </div>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+  let task = null;          // 当前闯关组
+  let queue = [];           // 待做队列（答错回队尾重考）
+  let wrongSet = new Set(); // 首次答错的题目下标
+  let total = 0, locked = false;
+  const answerEl = document.getElementById('answer');
+  const stages = { quiz: 'quizStage', result: 'resultStage' };
+
+  function showStage(name) {
+    Object.values(stages).forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById(stages[name]).style.display = '';
+  }
+
+  // ===== 答题阶段 =====
+  function startQuiz() {
+    queue = task.problems.map((p, i) => ({ item: p, idx: i, tried: false }));
+    wrongSet = new Set();
+    total = queue.length;
+    showStage('quiz');
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    if (!queue.length) { finish(); return; }
+    locked = false;
+    const done = total - queue.length;
+    document.getElementById('progress').textContent =
+      `第 ${task.taskNo} 关 · ${done}/${total}（答错会重考直到全对）`;
+    document.getElementById('problem').textContent = queue[0].item.problem;
+    answerEl.value = '';
+  }
+
+  function input(k) {
+    if (locked) return;
+    if (k === 'del') { answerEl.value = answerEl.value.slice(0, -1); return; }
+    if (k === 'ok') { submit(); return; }
+    if (k === '.' && answerEl.value.includes('.')) return;
+    if (answerEl.value.length >= 10) return;
+    answerEl.value += k;
+  }
+
+  async function submit() {
+    if (locked || !answerEl.value) return;
+    locked = true;
+    const q = queue[0];
+    const p = q.item;
+    let ok = false;
+    try {
+      const r = await api('/api/math/answer', {
+        method: 'POST',
+        body: JSON.stringify({
+          problem: p.problem, answer: p.answer, type: p.type,
+          level: p.level, userAnswer: answerEl.value,
+        }),
+      });
+      ok = r.correct;
+      // 每题只有首次作答计入成绩（重考不重复记错）
+      if (!q.tried) {
+        q.tried = true;
+        if (!ok) wrongSet.add(q.idx);
+      }
+      if (ok) {
+        celebrate(r.starsEarned);
+        if (r.wrongResolved) showToast('太棒了，消灭一道错题！', true);
+      } else {
+        showToast(`正确答案：${r.answer}`, false);
+      }
+    } catch (e) {
+      showToast(e.message, false);
+      locked = false;
+      return;
+    }
+    queue.shift();
+    if (!ok) queue.push(q); // 答错回队尾重考
+    setTimeout(nextQuestion, ok ? 1100 : 1600);
+  }
+
+  document.getElementById('keypad').onclick = e => {
+    const key = e.target.closest('.key'); if (key) input(key.dataset.k);
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key >= '0' && e.key <= '9') input(e.key);
+    else if (e.key === '.') input('.');
+    else if (e.key === 'Backspace') input('del');
+    else if (e.key === 'Enter') input('ok');
+  });
+
+  // ===== 成绩单阶段 =====
+  async function finish() {
+    let bonus = 0, perfect = wrongSet.size === 0;
+    try {
+      const r = await api('/api/math/challenge/complete', {
+        method: 'POST',
+        body: JSON.stringify({ wrongIndexes: [...wrongSet] }),
+      });
+      bonus = r.bonusStars; perfect = r.perfect;
+      task.completed = true;
+    } catch (e) {
+      showToast(e.message, false);
+    }
+    renderResult(bonus, perfect);
+    if (bonus > 0) celebrate(bonus);
+  }
+
+  function renderResult(bonus, perfect) {
+    const right = task.problems.length - wrongSet.size;
+    document.getElementById('resultEmoji').textContent = perfect ? '🏆' : '💪';
+    document.getElementById('resultTitle').textContent =
+      `第 ${task.taskNo} 关 · ` + (perfect ? '全对通关！太厉害啦！' : `答对 ${right}/${task.problems.length}，继续加油！`);
+    document.getElementById('resultDetail').textContent = bonus > 0 ? `获得 ${bonus} 颗过关奖励星星 ⭐` : '本关已完成';
+    document.getElementById('nextBtn').style.display = task.completed ? '' : 'none';
+    document.getElementById('resultList').innerHTML = task.problems.map((p, i) => {
+      const bad = wrongSet.has(i);
+      return `<div class="unit-row" style="font-size:16px">
+        <span style="min-width:26px;color:${bad ? 'var(--red-deep)' : 'var(--green-deep)'};font-weight:800">${bad ? '✗' : '✓'}</span>
+        <span style="flex:1">${p.problem} = <b>${p.answer}</b></span>
+      </div>`;
+    }).join('');
+    showStage('result');
+  }
+
+  document.getElementById('nextBtn').onclick = async () => {
+    try {
+      task = await api('/api/math/challenge/next', { method: 'POST' });
+      startQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      showToast(e.message, false);
+    }
+  };
+
+  // ===== 入口 =====
+  (async () => {
+    task = await api('/api/math/challenge/current');
+    if (task.completed) {
+      // 已完成的组：展示成绩单，可开下一关
+      wrongSet = new Set(task.problems.map((p, i) => p.wrong ? i : -1).filter(i => i >= 0));
+      renderResult(0, wrongSet.size === 0);
+      document.getElementById('resultDetail').textContent = '这一关已完成，可以开始下一关啦！';
+    } else {
+      startQuiz();
+    }
+  })().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

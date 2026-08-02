@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>单词闯关 - 李文馨背单词</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>🎯 单词闯关</h1></div>
+
+  <!-- 阶段一：学习 10 个词 -->
+  <div id="learnStage" style="display:none">
+    <div class="panel center">
+      <div style="font-size:18px;font-weight:700"><span id="learnNo"></span>要背的 <span style="color:var(--orange-deep)">10</span> 个单词</div>
+      <div style="color:var(--ink-soft);font-size:14px;margin-top:4px">先点每个词听发音、读几遍，记住了再开始小测哦</div>
+      <div style="color:var(--ink-soft);font-size:13px;margin-top:2px">小测分两关：👀 认读关 + 🔤 拼写关，每个词都要拼写过关</div>
+    </div>
+    <div class="panel">
+      <div id="learnList" class="word-list"></div>
+    </div>
+    <div class="center mt16">
+      <button class="btn btn-green" id="startQuiz" style="font-size:22px;padding:14px 46px">🚀 开始小测</button>
+    </div>
+  </div>
+
+  <!-- 阶段二：小测 -->
+  <div id="quizStage" style="display:none">
+    <div class="panel center">
+      <span class="counter-chip" id="quizProgress"></span>
+      <div id="questionArea" class="mt16"></div>
+    </div>
+  </div>
+
+  <!-- 阶段三：成绩单 -->
+  <div id="resultStage" style="display:none">
+    <div class="panel center">
+      <div style="font-size:56px" id="resultEmoji"></div>
+      <div style="font-size:24px;font-weight:800;margin-top:6px" id="resultTitle"></div>
+      <div style="font-size:17px;color:var(--ink-soft);margin-top:6px" id="resultDetail"></div>
+      <div class="mt16"><button class="btn btn-green" id="nextTaskBtn" style="font-size:20px;padding:12px 38px">🚀 开始下一组</button></div>
+    </div>
+    <div class="panel">
+      <h3>本组成绩单</h3>
+      <div id="resultList" class="word-list"></div>
+    </div>
+  </div>
+
+  <!-- 历史成绩 -->
+  <div class="panel" id="historyPanel" style="display:none">
+    <h3>历史记录（家长查看）</h3>
+    <div id="historyList"></div>
+  </div>
+
+  <div class="center mt16">
+    <button class="btn" id="toggleHistory">📅 历史成绩</button>
+    <a class="btn" href="index.html">🏠 回首页</a>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script src="js/word-emoji.js"></script>
+<script>
+  let task = null;          // 今日任务 {taskDate, completed, words:[...]}
+  let allWords = [];        // 干扰项词池
+  let queue = [];           // 待考队列（答错的题回到队尾重考）
+  let wrongSet = new Set(); // 首次答错的词 id
+  let total = 0;
+
+  const stages = { learn: 'learnStage', quiz: 'quizStage', result: 'resultStage' };
+  function showStage(name) {
+    Object.values(stages).forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById(stages[name]).style.display = '';
+  }
+
+  // ===== 阶段一：学习 =====
+  function renderLearn() {
+    document.getElementById('learnNo').textContent = `第 ${task.taskNo} 组 · `;
+    document.getElementById('learnList').innerHTML = task.words.map((w, i) => `
+      <div class="word-row" onclick="speak('${w.english.replace(/'/g, "\\'")}')">
+        <span class="word-idx">${i + 1}</span>
+        <span class="word-emoji-sm">${wordEmoji(w.english)}</span>
+        <span class="word-en">${w.english}</span>
+        <span class="word-pho">${w.phonetic || ''}</span>
+        <span class="word-cn">${w.chinese}</span>
+        <span class="word-speaker">🔊</span>
+      </div>`).join('');
+    showStage('learn');
+  }
+
+  // ===== 阶段二：小测 =====
+  // 两轮：第 1 轮认读（选择/听音轮换），第 2 轮每个词都要拼写
+  const RECOG_TYPES = ['choice', 'choiceRev', 'listening'];
+
+  function startQuiz() {
+    const recog = task.words.map((w, i) => ({ word: w, qtype: RECOG_TYPES[i % RECOG_TYPES.length], tried: false }));
+    recog.sort(() => Math.random() - 0.5);
+    const spell = task.words.map(w => ({ word: w, qtype: 'spelling', tried: false }));
+    spell.sort(() => Math.random() - 0.5);
+    queue = [...recog, ...spell];
+    wrongSet = new Set();
+    total = queue.length;
+    showStage('quiz');
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    if (!queue.length) { finishQuiz(); return; }
+    const done = total - queue.length;
+    const phase = queue[0].qtype === 'spelling' ? '🔤 拼写关' : '👀 认读关';
+    document.getElementById('quizProgress').textContent = `${phase} · 进度 ${done}/${total}（错题会重考直到全对）`;
+    const { word, qtype } = queue[0];
+    if (qtype === 'spelling') renderSpelling(word);
+    else renderChoice(word, qtype);
+  }
+
+  function pickOptions(word, field) {
+    const pool = allWords.filter(w => w.id !== word.wordId && w[field] !== word[field === 'english' ? 'english' : 'chinese']);
+    const opts = [];
+    const used = new Set([word[field === 'english' ? 'english' : 'chinese']]);
+    while (opts.length < 3 && pool.length) {
+      const c = pool[Math.floor(Math.random() * pool.length)][field];
+      if (!used.has(c)) { used.add(c); opts.push(c); }
+    }
+    opts.push(word[field === 'english' ? 'english' : 'chinese']);
+    return opts.sort(() => Math.random() - 0.5);
+  }
+
+  function renderChoice(word, qtype) {
+    const askEn = qtype === 'choice';       // choice: 看英文选中文
+    const listen = qtype === 'listening';   // listening: 听音选英文
+    const optField = (askEn && !listen) ? 'chinese' : 'english';
+    const answer = optField === 'chinese' ? word.chinese : word.english;
+    const opts = pickOptions(word, optField);
+    let head;
+    if (listen) {
+      head = `<div style="font-size:20px;font-weight:700">🎧 听发音，选出正确的单词</div>
+              <button class="btn mt16" onclick="speak('${word.english.replace(/'/g, "\\'")}')">🔊 再听一遍</button>`;
+      setTimeout(() => speak(word.english), 300);
+    } else if (askEn) {
+      head = `<div style="font-size:34px;font-weight:800;color:var(--orange-deep)">${word.english}</div>
+              <div style="color:var(--ink-soft)">${word.phonetic || ''}</div>
+              <div style="font-size:15px;color:var(--ink-soft);margin-top:6px">选出正确的中文意思</div>`;
+      setTimeout(() => speak(word.english), 300);
+    } else {
+      head = `<div style="font-size:28px;font-weight:800">${word.chinese}</div>
+              <div style="font-size:15px;color:var(--ink-soft);margin-top:6px">选出正确的英文</div>`;
+    }
+    document.getElementById('questionArea').innerHTML = head +
+      `<div class="option-list">` +
+      opts.map(o => `<button class="option-btn" onclick="checkChoice(this, '${o.replace(/'/g, "\\'")}')">${o}</button>`).join('') +
+      `</div>`;
+    window._answer = answer;
+    window._word = word;
+    window._mode = listen ? 'LISTENING' : 'CHOICE';
+  }
+
+  function renderSpelling(word) {
+    const esc = word.english.replace(/'/g, "\\'");
+    document.getElementById('questionArea').innerHTML = `
+      <div style="font-size:28px;font-weight:800">${word.chinese}</div>
+      <div style="color:var(--ink-soft)">${word.phonetic || ''}</div>
+      <div style="font-size:15px;color:var(--ink-soft);margin:6px 0 10px">听发音，拼出对应的英文</div>
+      <input type="text" id="spellInput" autocomplete="off" style="width:80%;text-align:center" placeholder="输入英文后回车">
+      <div class="mt16">
+        <button class="btn" onclick="speak('${esc}')">🔊 再听一遍</button>
+        <button class="btn" onclick="checkSpelling()">✅ 确定</button>
+      </div>`;
+    window._word = word;
+    window._mode = 'SPELLING';
+    setTimeout(() => speak(word.english), 300);
+    const input = document.getElementById('spellInput');
+    input.focus();
+    input.onkeydown = e => { if (e.key === 'Enter') checkSpelling(); };
+  }
+
+  const norm = s => s.toLowerCase().trim().replace(/’/g, "'").replace(/[!?.]/g, '').replace(/\s+/g, ' ');
+
+  function checkChoice(btn, picked) {
+    const ok = picked === window._answer;
+    [...document.querySelectorAll('.option-btn')].forEach(b => {
+      b.disabled = true;
+      if (b.textContent === window._answer) b.classList.add('right');
+    });
+    if (!ok) btn.classList.add('wrong');
+    settle(ok);
+  }
+
+  function checkSpelling() {
+    const val = document.getElementById('spellInput').value;
+    if (!val.trim()) return;
+    const ok = norm(val) === norm(window._word.english);
+    if (!ok) showToast(`正确拼写：${window._word.english}`, false);
+    settle(ok);
+  }
+
+  async function settle(ok) {
+    const item = queue.shift();
+    const w = item.word;
+    // 每道题只有首次作答计入成绩和星星，重考不重复提交
+    if (!item.tried) {
+      item.tried = true;
+      if (!ok) wrongSet.add(w.wordId);
+      submitAnswer(w.wordId, window._mode, ok).catch(() => {});
+    }
+    if (ok) {
+      celebrate(0);
+      speak(w.english);
+    } else {
+      queue.push(item); // 答错回队尾重考
+    }
+    setTimeout(nextQuestion, ok ? 1100 : 1600);
+  }
+
+  // ===== 阶段三：成绩单 =====
+  async function finishQuiz() {
+    try {
+      const r = await api('/api/daily/complete', {
+        method: 'POST',
+        body: JSON.stringify({ wrongWordIds: [...wrongSet] }),
+      });
+      task.completed = true;
+      historyLoaded = false; // 历史列表失效，下次重新拉
+      renderResult([...wrongSet], r.bonusStars);
+      celebrate(r.bonusStars);
+    } catch (e) {
+      showToast(e.message, false);
+      renderResult([...wrongSet], 0);
+    }
+  }
+
+  function renderResult(wrongIds, bonus) {
+    const wrongs = new Set(wrongIds);
+    const right = task.words.length - wrongs.size;
+    document.getElementById('resultEmoji').textContent = wrongs.size === 0 ? '🏆' : '💪';
+    document.getElementById('resultTitle').textContent =
+      `第 ${task.taskNo} 组 · ` + (wrongs.size === 0 ? '全对！太厉害啦！' : `答对 ${right}/${task.words.length}，继续加油！`);
+    document.getElementById('resultDetail').textContent = bonus > 0 ? `获得 ${bonus} 颗奖励星星 ⭐` : '本组任务已完成';
+    document.getElementById('nextTaskBtn').style.display = task.completed ? '' : 'none';
+    document.getElementById('resultList').innerHTML = task.words.map((w, i) => `
+      <div class="word-row" onclick="speak('${w.english.replace(/'/g, "\\'")}')">
+        <span class="word-idx">${wrongs.has(w.wordId) ? '✗' : '✓'}</span>
+        <span class="word-en" style="color:${wrongs.has(w.wordId) ? 'var(--red-deep)' : 'var(--green-deep)'}">${w.english}</span>
+        <span class="word-pho">${w.phonetic || ''}</span>
+        <span class="word-cn">${w.chinese}</span>
+        <span class="word-speaker">🔊</span>
+      </div>`).join('');
+    showStage('result');
+  }
+
+  // ===== 历史成绩 =====
+  let historyLoaded = false;
+  document.getElementById('toggleHistory').onclick = async () => {
+    const panel = document.getElementById('historyPanel');
+    if (panel.style.display === 'none') {
+      if (!historyLoaded) {
+        const list = await api('/api/daily/history').catch(() => []);
+        document.getElementById('historyList').innerHTML = list.length ? list.map(t => {
+          const wrongCnt = t.words.filter(w => w.wrong).length;
+          const badge = !t.completed ? '⏳ 未完成' : (wrongCnt === 0 ? '🏆 全对' : `✗ 错 ${wrongCnt} 个`);
+          return `<div style="padding:10px 4px;border-bottom:1px dashed #ffe0b2">
+            <div style="font-weight:700">第 ${t.taskNo} 组 <span style="font-size:13px;color:var(--ink-soft)">${t.taskDate} · ${badge}</span></div>
+            <div style="font-size:14px;margin-top:4px">${t.words.map(w =>
+              `<span style="display:inline-block;margin:2px 6px 2px 0;color:${w.wrong ? 'var(--red-deep)' : 'var(--ink-soft)'}">${w.wrong ? '✗' : '✓'}${w.english}</span>`).join('')}</div>
+          </div>`;
+        }).join('') : '<div style="color:var(--ink-soft)">还没有记录哦</div>';
+        historyLoaded = true;
+      }
+      panel.style.display = '';
+    } else {
+      panel.style.display = 'none';
+    }
+  };
+
+  document.getElementById('startQuiz').onclick = startQuiz;
+
+  // 开启下一组：拿新任务后直接进学习阶段
+  document.getElementById('nextTaskBtn').onclick = async () => {
+    try {
+      task = await api('/api/daily/next', { method: 'POST' });
+      document.getElementById('historyPanel').style.display = 'none';
+      historyLoaded = false;
+      renderLearn();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      showToast(e.message, false);
+    }
+  };
+
+  // ===== 入口 =====
+  (async () => {
+    const [t, words] = await Promise.all([api('/api/daily/current'), api('/api/words')]);
+    task = t;
+    allWords = words;
+    if (task.completed) {
+      renderResult(task.words.filter(w => w.wrong).map(w => w.wordId), 0);
+      document.getElementById('resultDetail').textContent = '这组已完成，可以开始下一组啦！';
+    } else {
+      renderLearn();
+    }
+  })().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

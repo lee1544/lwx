@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>口算练习 - 李文馨背单词</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>✍️ 口算练习</h1></div>
+  <div class="panel center" id="panel">
+    <div id="counter" class="counter-chip"></div>
+    <div class="math-card">
+      <div class="math-problem"><span id="problem"></span> = ?</div>
+      <input class="math-answer" id="answer" type="text" inputmode="none" readonly placeholder="?">
+    </div>
+    <div class="keypad" id="keypad">
+      <div class="key" data-k="1">1</div>
+      <div class="key" data-k="2">2</div>
+      <div class="key" data-k="3">3</div>
+      <div class="key" data-k="4">4</div>
+      <div class="key" data-k="5">5</div>
+      <div class="key" data-k="6">6</div>
+      <div class="key" data-k="7">7</div>
+      <div class="key" data-k="8">8</div>
+      <div class="key" data-k="9">9</div>
+      <div class="key" data-k=".">.</div>
+      <div class="key" data-k="0">0</div>
+      <div class="key key-del" data-k="del">⌫</div>
+      <div class="key key-ok" data-k="ok" style="grid-column: span 3">✓ 确定</div>
+    </div>
+    <div class="mt16" id="scoreLine"></div>
+    <div class="mt16"><a class="btn" href="math.html">🏠 返回</a></div>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+  const p = getScopeParams();
+  const isWrong = p.scope === 'wrong';
+  const query = new URLSearchParams(location.search);
+  const type = query.get('type'), level = query.get('level');
+  let questions = [], idx = 0, gotStars = 0, locked = false;
+  const answerEl = document.getElementById('answer');
+
+  function render() {
+    if (idx >= questions.length) {
+      document.getElementById('panel').innerHTML =
+        `<h2>🎉 练习完成！共获得 ${gotStars} ⭐</h2>
+         <div class="mt16">
+           <a class="btn btn-green" href="${location.pathname}${location.search}">🔁 再来一组</a>
+           <a class="btn" href="math.html">🏠 返回</a>
+         </div>`;
+      return;
+    }
+    locked = false;
+    const q = questions[idx];
+    document.getElementById('counter').textContent = `${idx + 1} / ${questions.length}`;
+    document.getElementById('problem').textContent = q.problem;
+    answerEl.value = '';
+  }
+
+  function input(k) {
+    if (locked) return;
+    if (k === 'del') { answerEl.value = answerEl.value.slice(0, -1); return; }
+    if (k === 'ok') { submit(); return; }
+    if (k === '.' && answerEl.value.includes('.')) return;
+    if (answerEl.value.length >= 10) return;
+    answerEl.value += k;
+  }
+
+  async function submit() {
+    if (locked || !answerEl.value) return;
+    locked = true;
+    const q = questions[idx];
+    const r = await submitAnswer(q);
+    if (r.correct) {
+      gotStars += r.starsEarned;
+      celebrate(r.starsEarned);
+      if (r.wrongResolved) showToast('太棒了，消灭一道错题！', true);
+    } else {
+      showToast(`正确答案：${r.answer}`, false);
+    }
+    document.getElementById('scoreLine').textContent = `本轮已获得 ${gotStars} ⭐`;
+    setTimeout(() => { idx++; render(); }, 1300);
+  }
+
+  function submitAnswer(q) {
+    return api('/api/math/answer', {
+      method: 'POST',
+      body: JSON.stringify({
+        problem: q.problem, answer: q.answer, type: q.type,
+        level: q.level, userAnswer: answerEl.value,
+      }),
+    });
+  }
+
+  document.getElementById('keypad').onclick = e => {
+    const key = e.target.closest('.key'); if (key) input(key.dataset.k);
+  };
+  // 支持物理键盘输入
+  document.addEventListener('keydown', e => {
+    if (e.key >= '0' && e.key <= '9') input(e.key);
+    else if (e.key === '.') input('.');
+    else if (e.key === 'Backspace') input('del');
+    else if (e.key === 'Enter') input('ok');
+  });
+
+  (async () => {
+    if (isWrong) {
+      questions = await api('/api/math/wrong-problems');
+      if (!questions.length) { showToast('错题本是空的，太棒了！', true); setTimeout(() => location.href = 'math.html', 1200); return; }
+    } else {
+      questions = await api(`/api/math/problems?type=${type}&level=${level}&count=10`);
+    }
+    render();
+  })().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

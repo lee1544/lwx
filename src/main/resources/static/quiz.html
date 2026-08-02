@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>答题挑战</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1 id="title"></h1></div>
+  <div class="panel center" id="panel">
+    <div id="counter" class="counter-chip"></div>
+    <div class="mt16" id="question" style="font-size:34px;color:#ff8c42;font-weight:bold"></div>
+    <button class="btn mt16" id="speakBtn">🔊 再听一遍</button>
+    <div class="option-list" id="options"></div>
+    <div class="mt16" id="scoreLine"></div>
+    <div class="mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+  const p = getScopeParams();
+  const isListening = p.mode === 'listening';
+  document.getElementById('title').textContent = isListening ? '🎧 听音辨词' : '✅ 选择题';
+  let questions = [], idx = 0, gotStars = 0, locked = false;
+
+  document.getElementById('speakBtn').onclick = () => speak(questions[idx].english);
+
+  function render() {
+    if (idx >= questions.length) {
+      document.getElementById('panel').innerHTML =
+        `<h2>🎉 挑战完成！共获得 ${gotStars} ⭐</h2><div class="mt16"><a class="btn" href="index.html">🏠 回首页</a></div>`;
+      return;
+    }
+    locked = false;
+    const q = questions[idx];
+    document.getElementById('counter').textContent = `${idx + 1} / ${questions.length}`;
+    document.getElementById('question').textContent = isListening ? '👂 听发音选答案' : q.english;
+    document.getElementById('options').innerHTML = q.options.map((o, i) =>
+      `<button class="option-btn" data-i="${i}">${String.fromCharCode(65 + i)}. ${isListening ? o.english + '　' + o.chinese : o.chinese}</button>`
+    ).join('');
+    document.querySelectorAll('.option-btn').forEach(btn => btn.onclick = () => choose(+btn.dataset.i, btn));
+    speak(q.english);
+  }
+
+  async function choose(i, btn) {
+    if (locked) return;
+    locked = true;
+    const q = questions[idx];
+    const correct = q.options[i].wordId === q.wordId;
+    if (correct) {
+      btn.classList.add('right');
+    } else {
+      btn.classList.add('wrong');
+      const rightIdx = q.options.findIndex(o => o.wordId === q.wordId);
+      document.querySelectorAll('.option-btn')[rightIdx].classList.add('right');
+      speak(q.english);
+    }
+    const r = await submitAnswer(q.wordId, isListening ? 'LISTENING' : 'CHOICE', correct);
+    if (correct) {
+      gotStars += r.starsEarned;
+      celebrate(r.starsEarned);
+      if (r.wrongResolved) showToast('太棒了，消灭一个错词！', true);
+    } else {
+      showToast(`正确答案：${q.options.find(o => o.wordId === q.wordId).chinese}`, false);
+    }
+    document.getElementById('scoreLine').textContent = `本轮已获得 ${gotStars} ⭐`;
+    setTimeout(() => { idx++; render(); }, 1400);
+  }
+
+  (async () => {
+    let url = `/api/quiz?mode=${isListening ? 'listening' : 'choice'}&count=10`;
+    url += p.scope === 'wrongbook' ? '&scope=wrongbook'
+        : `&grade=${p.grade}&semester=${p.semester}&unit=${p.unit}`;
+    questions = await api(url);
+    render();
+  })().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

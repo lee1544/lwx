@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家长报告 - 李文馨学数学</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>✨ 家长报告</h1></div>
+
+  <div id="emptyPanel" class="panel center" style="display:none">
+    <div style="font-size:48px">📭</div>
+    <div style="font-size:17px;color:var(--ink-soft);margin-top:8px">还没有作答记录，先去做几道题吧～</div>
+  </div>
+
+  <div id="typePanel" class="panel" style="display:none">
+    <h3>各题型强弱</h3>
+    <div id="typeList"></div>
+  </div>
+
+  <div id="wrongPanel" class="panel" style="display:none">
+    <h3>易错题 TOP</h3>
+    <div id="wrongList"></div>
+  </div>
+
+  <div class="center mt16"><a class="btn" href="math.html">🏠 返回</a></div>
+</div>
+<script src="js/common.js"></script>
+<script>
+  function fillClass(acc, total) {
+    if (!total) return 'none';
+    if (acc >= 85) return 'good';
+    if (acc >= 60) return 'mid';
+    return 'bad';
+  }
+
+  (async () => {
+    const r = await api('/api/math/report');
+    const hasData = r.byType.some(t => t.total > 0) || r.topWrong.length > 0;
+    if (!hasData) {
+      document.getElementById('emptyPanel').style.display = '';
+      return;
+    }
+
+    // 区块一：各题型强弱（有作答的题型里正确率最低的标「需加强」）
+    const done = r.byType.filter(t => t.total > 0);
+    const weakest = done.length > 1 ? done.reduce((a, b) => b.accuracy < a.accuracy ? b : a) : null;
+    document.getElementById('typeList').innerHTML = r.byType.map(t => `
+      <div class="report-row">
+        <div class="report-row-head">
+          <span>${t.typeName}${weakest && t.type === weakest.type ? '<span class="report-tag-weak">需加强</span>' : ''}</span>
+          <span>${t.total ? t.accuracy + '%' : '暂无'} <small>${t.total ? '（' + t.total + ' 题）' : ''}</small></span>
+        </div>
+        <div class="report-track"><div class="report-fill ${fillClass(t.accuracy, t.total)}" style="width:${t.total ? Math.max(t.accuracy, 3) : 0}%"></div></div>
+      </div>`).join('');
+    document.getElementById('typePanel').style.display = '';
+
+    // 区块二：易错题 TOP（含已订正，弱化展示）
+    document.getElementById('wrongList').innerHTML = r.topWrong.length ? r.topWrong.map(w => `
+      <div class="report-wrong-item${w.resolved ? ' resolved' : ''}">
+        <span class="report-wrong-formula">${w.problem} = <b>${w.answer}</b> <small style="color:var(--ink-soft);font-weight:400">${w.typeName}</small></span>
+        <span class="report-wrong-count">错 ${w.wrongCount} 次</span>
+        ${w.resolved ? '<span class="report-tag-resolved">✓ 已订正</span>' : ''}
+      </div>`).join('')
+      : '<div style="color:var(--ink-soft);padding:8px 0">还没有错题，太棒了！</div>';
+    document.getElementById('wrongPanel').style.display = '';
+  })().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

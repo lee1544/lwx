@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>李文馨背单词</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>🌟 李文馨背单词 🌟</h1></div>
+
+  <div class="switch-wrap">
+    <div class="subject-switch">
+      <a class="active en" href="index.html">📖 背单词</a>
+      <a class="math" href="math.html">🔢 学数学</a>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="item"><div class="num" id="stars">-</div>⭐ 星星</div>
+    <div class="item clickable" id="streakItem"><div class="hint-corner">ⓘ</div><div class="num" id="streak">-</div>🔥 连续打卡</div>
+    <div class="item clickable" id="todayItem"><div class="hint-corner">ⓘ</div><div class="num" id="today">-</div>📖 今日已学</div>
+    <div class="item clickable" id="accItem"><div class="hint-corner">ⓘ</div><div class="num" id="accuracy">-</div>🎯 正确率</div>
+  </div>
+
+  <a class="daily-banner" href="daily.html" id="dailyBanner">
+    <span class="daily-icon">🎯</span>
+    <span class="daily-text">
+      <b>单词闯关：每组 10 个单词</b>
+      <small id="dailyStatus">点这里开始闯关 →</small>
+    </span>
+    <span class="daily-badge" id="dailyBadge"></span>
+  </a>
+
+  <a class="daily-banner review-banner" href="review.html" id="reviewBanner" style="display:none">
+    <span class="daily-icon">🔔</span>
+    <span class="daily-text">
+      <b>今日复习</b>
+      <small id="reviewStatus"></small>
+    </span>
+    <span class="daily-badge">📅</span>
+  </a>
+
+  <div class="panel">
+    <div class="scope-bar">
+      <label class="scope-item">
+        <span class="scope-label">🎒 年级</span>
+        <select id="grade">
+          <option value="4">四年级</option>
+          <option value="5" selected>五年级</option>
+          <option value="6">六年级</option>
+        </select>
+      </label>
+      <label class="scope-item">
+        <span class="scope-label">📕 册</span>
+        <select id="semester">
+          <option value="1">上册</option>
+          <option value="2">下册</option>
+        </select>
+      </label>
+      <label class="scope-item">
+        <span class="scope-label">📌 单元</span>
+        <select id="unit"></select>
+      </label>
+    </div>
+  </div>
+
+  <div class="mode-grid">
+    <a class="mode-btn mode-card" id="goCard">🖼️ 图记单词</a>
+    <a class="mode-btn mode-choice" id="goChoice">✅ 选择题</a>
+    <a class="mode-btn mode-spelling" id="goSpelling">✏️ 拼写</a>
+    <a class="mode-btn mode-listening" id="goListening">🎧 听音辨词</a>
+    <a class="mode-btn mode-wordlist" id="goWordlist">📖 单词表<span class="mode-sub">朗读背诵</span></a>
+    <a class="mode-btn mode-wrong" href="wrongbook.html">📕 我的错词本</a>
+  </div>
+
+  <div class="panel">
+    <h3>单元进度</h3>
+    <div id="unitProgress"></div>
+  </div>
+</div>
+
+<!-- 正确率详情弹窗 -->
+<div class="modal-mask" id="accModal" style="display:none" onclick="closeAccModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span>📊 正确率详情</span><button class="modal-close" onclick="closeAccModal()">✕</button></div>
+    <div id="accBody"></div>
+    <div class="acc-more"><a class="btn btn-green" href="wrongbook.html">📕 去错词本看全部</a></div>
+  </div>
+</div>
+
+<!-- 打卡历史弹窗 -->
+<div class="modal-mask" id="checkinModal" style="display:none" onclick="closeCheckinModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span>🔥 打卡历史</span><button class="modal-close" onclick="closeCheckinModal()">✕</button></div>
+    <div id="checkinBody"></div>
+  </div>
+</div>
+
+<!-- 今日已学弹窗 -->
+<div class="modal-mask" id="todayModal" style="display:none" onclick="closeTodayModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span>📖 今日新学单词</span><button class="modal-close" onclick="closeTodayModal()">✕</button></div>
+    <div id="todayBody"></div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+  const gradeSel = document.getElementById('grade');
+  const semesterSel = document.getElementById('semester');
+  const unitSel = document.getElementById('unit');
+  let allUnits = [];
+
+  function refreshUnitOptions() {
+    const g = +gradeSel.value, s = +semesterSel.value;
+    const units = allUnits.filter(u => u.grade === g && u.semester === s);
+    // 新版教材（五上）为 Unit 结构，其他册仍为老版 Module
+    const label = (g === 5 && s === 1) ? 'Unit' : 'Module';
+    unitSel.innerHTML = units.map(u => `<option value="${u.unit}">${label} ${u.unit}</option>`).join('');
+    renderUnitProgress();
+  }
+
+  // 单元进度只展示当前选中的年级/册
+  function renderUnitProgress() {
+    const g = +gradeSel.value, s = +semesterSel.value;
+    const gradeName = { 4: '四', 5: '五', 6: '六' };
+    document.getElementById('unitProgress').innerHTML = allUnits
+      .filter(u => u.grade === g && u.semester === s)
+      .map(u => {
+        const pct = u.totalWords ? Math.round(u.masteredWords * 100 / u.totalWords) : 0;
+        return `<div class="unit-row">
+          <span>${gradeName[u.grade]}${u.semester === 1 ? '上' : '下'} ${u.grade === 5 && u.semester === 1 ? 'U' : 'M'}${u.unit}</span>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <span>${u.masteredWords}/${u.totalWords}</span>
+        </div>`;
+      }).join('');
+  }
+
+  function scopeQuery() {
+    return `grade=${gradeSel.value}&semester=${semesterSel.value}&unit=${unitSel.value}`;
+  }
+
+  document.getElementById('goCard').onclick = () => location.href = 'study.html?' + scopeQuery();
+  document.getElementById('goChoice').onclick = () => location.href = 'quiz.html?mode=choice&' + scopeQuery();
+  document.getElementById('goSpelling').onclick = () => location.href = 'spelling.html?' + scopeQuery();
+  document.getElementById('goListening').onclick = () => location.href = 'quiz.html?mode=listening&' + scopeQuery();
+  document.getElementById('goWordlist').onclick = () => location.href = 'wordlist.html?' + scopeQuery();
+  function saveScope() {
+    try {
+      localStorage.setItem('scope_grade', gradeSel.value);
+      localStorage.setItem('scope_semester', semesterSel.value);
+      localStorage.setItem('scope_unit', unitSel.value);
+    } catch (_) {}
+  }
+
+  function restoreScope() {
+    try {
+      const g = localStorage.getItem('scope_grade');
+      const s = localStorage.getItem('scope_semester');
+      if (g) gradeSel.value = g;
+      if (s) semesterSel.value = s;
+    } catch (_) {}
+  }
+
+  gradeSel.onchange = semesterSel.onchange = () => { refreshUnitOptions(); saveScope(); };
+  unitSel.onchange = saveScope;
+
+  restoreScope();
+
+  (async () => {
+    const d = await api('/api/dashboard');
+    document.getElementById('stars').textContent = d.totalStars;
+    document.getElementById('streak').textContent = d.streakDays;
+    document.getElementById('today').textContent = d.todayWords;
+    document.getElementById('accuracy').textContent = d.todayAccuracy + '%';
+    allUnits = d.unitProgress;
+    refreshUnitOptions();
+    // 恢复单元选择（allUnits 就绪后）
+    try {
+      const u = localStorage.getItem('scope_unit');
+      if (u) unitSel.value = u;
+    } catch (_) {}
+  })().catch(e => showToast(e.message, false));
+
+  // 闯关状态（一组都没有时会自动生成第 1 组）
+  api('/api/daily/current').then(t => {
+    if (t.completed) {
+      document.getElementById('dailyStatus').textContent = `第 ${t.taskNo} 组已完成，点这里开下一组 →`;
+      document.getElementById('dailyBadge').textContent = '🚀';
+    } else {
+      document.getElementById('dailyStatus').textContent = `第 ${t.taskNo} 组进行中，点这里继续 →`;
+      document.getElementById('dailyBadge').textContent = '🔥';
+    }
+  }).catch(() => {});
+
+  // 复习横幅：有到期词才显示，不打扰
+  api('/api/review/today').then(r => {
+    if (r.count > 0) {
+      document.getElementById('reviewStatus').textContent = `有 ${r.count} 个学过的词到期啦，点这里考一考 →`;
+      document.getElementById('reviewBanner').style.display = '';
+    }
+  }).catch(() => {});
+
+  // 正确率详情弹窗
+  function closeAccModal() {
+    document.getElementById('accModal').style.display = 'none';
+  }
+  async function openAccModal() {
+    document.getElementById('accBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink-soft)">加载中…</div>';
+    document.getElementById('accModal').style.display = 'flex';
+    try {
+      const d = await api('/api/dashboard/accuracy-detail');
+      document.getElementById('accBody').innerHTML = renderAccDetail(d);
+    } catch (_) {
+      document.getElementById('accBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--red-deep)">加载失败，再试一次</div>';
+    }
+  }
+  function renderAccDetail(d) {
+    const summary = (t, c, w, a) =>
+      `做题 <b>${t}</b> 题 · 答对 <b style="color:var(--green-deep)">${c}</b> · 答错 <b style="color:var(--red-deep)">${w}</b>（正确率 ${a}%）`;
+    let html = '';
+    html += `<div class="acc-sec"><div class="acc-sec-title">📅 今日</div><div class="acc-summary">${summary(d.todayTotal, d.todayCorrect, d.todayWrong, d.todayAccuracy)}</div></div>`;
+    html += `<div class="acc-sec-title">今日错词（${d.todayWrongs.length}）</div>`;
+    html += d.todayWrongs.length
+      ? d.todayWrongs.map(w => `
+        <div class="acc-item">
+          <div class="acc-main"><b>${w.english}</b> <span class="acc-sub">${w.chinese}${w.phonetic ? ' · ' + w.phonetic : ''}</span><div class="acc-sub">${w.modeNames} · ${w.wrongAt}</div></div>
+          <span class="acc-wrong">错 ${w.wrongCount} 次</span>
+        </div>`).join('')
+      : '<div class="acc-empty">今天没有错词 🎉</div>';
+    html += `<div class="acc-sec"><div class="acc-sec-title">📚 累计</div><div class="acc-summary">${summary(d.totalTotal, d.totalCorrect, d.totalWrong, d.totalAccuracy)}</div></div>`;
+    html += `<div class="acc-sec-title">错词本（未消灭 ${d.bookWrongs.length}）</div>`;
+    html += d.bookWrongs.length
+      ? d.bookWrongs.map(w => `
+        <div class="acc-item">
+          <div class="acc-main"><b>${w.english}</b> <span class="acc-sub">${w.chinese}${w.phonetic ? ' · ' + w.phonetic : ''}</span></div>
+          <span class="acc-wrong">错 ${w.wrongCount} 次</span>
+        </div>`).join('')
+      : '<div class="acc-empty">错词本已清空 🎉</div>';
+    return html;
+  }
+  document.getElementById('accItem').onclick = openAccModal;
+
+  // 打卡历史弹窗
+  function closeCheckinModal() {
+    document.getElementById('checkinModal').style.display = 'none';
+  }
+  async function openCheckinModal() {
+    document.getElementById('checkinBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink-soft)">加载中…</div>';
+    document.getElementById('checkinModal').style.display = 'flex';
+    try {
+      const d = await api('/api/dashboard/checkin-history');
+      document.getElementById('checkinBody').innerHTML = renderCheckin(d);
+    } catch (_) {
+      document.getElementById('checkinBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--red-deep)">加载失败，再试一次</div>';
+    }
+  }
+  function renderCheckin(d) {
+    const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    let html = `<div class="acc-summary">🔥 连续打卡 <b>${d.streakDays}</b> 天 · 累计打卡 <b>${d.totalCheckinDays}</b> 天</div>`;
+    html += '<div class="acc-sec-title">最近打卡记录（按日期倒序）</div>';
+    if (!d.days.length) {
+      html += '<div class="acc-empty">还没有打卡记录，去做一组闯关吧 💪</div>';
+    } else {
+      html += d.days.map(day => {
+        const dt = new Date(day.date + 'T00:00:00');
+        const label = `${dt.getMonth() + 1}月${dt.getDate()}日 ${week[dt.getDay()]}`;
+        return `<div class="acc-item">
+          <div class="acc-main"><b>${label}</b><div class="acc-sub">✅ 已打卡</div></div>
+          <span class="acc-wrong" style="color:var(--green-deep)">做题 ${day.answerCount} 题</span>
+        </div>`;
+      }).join('');
+    }
+    return html;
+  }
+  document.getElementById('streakItem').onclick = openCheckinModal;
+
+  // 今日已学弹窗
+  function closeTodayModal() {
+    document.getElementById('todayModal').style.display = 'none';
+  }
+  async function openTodayModal() {
+    document.getElementById('todayBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink-soft)">加载中…</div>';
+    document.getElementById('todayModal').style.display = 'flex';
+    try {
+      const d = await api('/api/dashboard/today-words');
+      document.getElementById('todayBody').innerHTML = renderToday(d);
+    } catch (_) {
+      document.getElementById('todayBody').innerHTML = '<div style="padding:20px;text-align:center;color:var(--red-deep)">加载失败，再试一次</div>';
+    }
+  }
+  function renderToday(d) {
+    const itemHtml = w => `
+      <div class="acc-item" style="margin-top:8px">
+        <div class="acc-main">
+          <b style="cursor:pointer" onclick="speak('${w.english}')">🔊 ${w.english}</b>
+          <span class="acc-sub">${w.chinese}${w.phonetic ? ' · ' + w.phonetic : ''}</span>
+          <div class="acc-sub">${w.modeNames} · 对 ${w.correctCount} · 错 ${w.wrongCount}</div>
+        </div>
+        ${w.mastered
+          ? '<span style="color:var(--green-deep);font-weight:800;white-space:nowrap">✓ 已掌握</span>'
+          : '<span style="color:var(--blue-deep);font-weight:800;white-space:nowrap">学习中</span>'}
+      </div>`;
+    const listHtml = (list, empty) => list.length
+      ? list.map(itemHtml).join('')
+      : '<div class="acc-empty" style="margin-top:12px">' + empty + '</div>';
+    let html = `<div class="acc-summary">📖 今日共学 <b>${d.newWordCount + d.oldWordCount}</b> 个单词 · 新学 <b>${d.newWordCount}</b> · 复习 <b>${d.oldWordCount}</b></div>`;
+    html += `<div class="today-tabs">
+        <button class="today-tab active" onclick="switchTodayTab('new')">✨ 今日新学 (${d.newWordCount})</button>
+        <button class="today-tab" onclick="switchTodayTab('old')">🔁 以前学习 (${d.oldWordCount})</button>
+      </div>`;
+    html += `<div id="todayNewList">${listHtml(d.words, '今天还没学新单词，去做一组闯关吧 💪')}</div>`;
+    html += `<div id="todayOldList" style="display:none">${listHtml(d.oldWords, '今天还没有复习旧词')}</div>`;
+    return html;
+  }
+  function switchTodayTab(tab) {
+    const isNew = tab === 'new';
+    const btns = document.querySelectorAll('#todayModal .today-tab');
+    btns[0].classList.toggle('active', isNew);
+    btns[1].classList.toggle('active', !isNew);
+    document.getElementById('todayNewList').style.display = isNew ? '' : 'none';
+    document.getElementById('todayOldList').style.display = isNew ? 'none' : '';
+  }
+  document.getElementById('todayItem').onclick = openTodayModal;
+</script>
+</body>
+</html>

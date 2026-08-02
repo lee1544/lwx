@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>错词本</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>📕 我的错词本</h1></div>
+  <div class="panel">
+    <div class="center" style="margin-bottom:10px">
+      <button class="btn btn-green" id="toggleBtn" style="font-size:15px;padding:8px 18px">🏆 查看已消灭的历史错词</button>
+    </div>
+    <div id="list"></div>
+    <div class="center mt16">
+      <a class="btn btn-red" id="battleBtn" href="quiz.html?mode=choice&scope=wrongbook">🔥 错词大作战</a>
+      <a class="btn" href="index.html">🏠 回首页</a>
+    </div>
+  </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+  let mode = 'active'; // active=待消灭 / history=已消灭
+  const listEl = document.getElementById('list');
+  const battleBtn = document.getElementById('battleBtn');
+  const toggleBtn = document.getElementById('toggleBtn');
+
+  function renderActive(words) {
+    battleBtn.style.display = '';
+    if (!words.length) {
+      listEl.innerHTML = '<div class="center" style="font-size:22px">🎉 待消灭的错词都清零啦！</div>' +
+        '<div class="center" style="font-size:15px;color:var(--ink-soft);margin-top:8px">点上方"🏆 查看已消灭的历史错词"看历史</div>';
+      battleBtn.style.display = 'none';
+      return;
+    }
+    listEl.innerHTML = words.map(w => `
+      <div class="unit-row" style="font-size:18px">
+        <span style="min-width:110px;font-weight:bold;color:#ff8c42;cursor:pointer"
+              onclick="speak('${w.english}')">🔊 ${w.english}</span>
+        <span style="flex:1">${w.chinese}</span>
+        <span style="color:#ef767a">错 ${w.wrongCount} 次</span>
+        <span style="color:#6dc36d">还差 ${w.remainToResolve} 次连对</span>
+      </div>`).join('');
+  }
+
+  function renderHistory(words) {
+    battleBtn.style.display = 'none';
+    if (!words.length) {
+      listEl.innerHTML = '<div class="center" style="font-size:22px">📭 还没有已消灭的历史错词</div>';
+      return;
+    }
+    listEl.innerHTML = words.map(w => `
+      <div class="unit-row" style="font-size:18px">
+        <span style="min-width:110px;font-weight:bold;color:#6dc36d;cursor:pointer"
+              onclick="speak('${w.english}')">🔊 ${w.english}</span>
+        <span style="flex:1">${w.chinese}</span>
+        <span style="color:#ef767a">错 ${w.wrongCount} 次</span>
+        <span style="color:#52b788">✓ 已消灭 ${w.resolvedAt || ''}</span>
+      </div>`).join('');
+  }
+
+  async function load() {
+    const url = mode === 'active' ? '/api/wrongbook' : '/api/wrongbook/resolved';
+    const words = await api(url);
+    if (mode === 'active') renderActive(words);
+    else renderHistory(words);
+    toggleBtn.textContent = mode === 'active' ? '🏆 查看已消灭的历史错词' : '🔥 回到当前错词本';
+  }
+
+  toggleBtn.onclick = () => {
+    mode = mode === 'active' ? 'history' : 'active';
+    load().catch(e => showToast(e.message, false));
+  };
+
+  load().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

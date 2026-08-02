@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>单词表 - 李文馨背单词</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>📖 单词表</h1></div>
+
+  <div class="panel">
+    <div class="scope-bar">
+      <label class="scope-item">
+        <span class="scope-label">🎒 年级</span>
+        <select id="grade">
+          <option value="4">四年级</option>
+          <option value="5">五年级</option>
+          <option value="6">六年级</option>
+        </select>
+      </label>
+      <label class="scope-item">
+        <span class="scope-label">📕 册</span>
+        <select id="semester">
+          <option value="1">上册</option>
+          <option value="2">下册</option>
+        </select>
+      </label>
+      <label class="scope-item">
+        <span class="scope-label">📌 单元</span>
+        <select id="unit"></select>
+      </label>
+    </div>
+    <div class="mt16 center">
+      <button class="btn btn-green" id="playAll">▶️ 全部朗读</button>
+      <span class="counter-chip" id="counter">共 0 个单词</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="wordList" class="word-list"></div>
+  </div>
+
+  <div class="center mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
+</div>
+<script src="js/common.js"></script>
+<script src="js/word-emoji.js"></script>
+<script>
+  const gradeSel = document.getElementById('grade');
+  const semesterSel = document.getElementById('semester');
+  const unitSel = document.getElementById('unit');
+  const listEl = document.getElementById('wordList');
+  const playBtn = document.getElementById('playAll');
+  let words = [];
+  let playing = false;   // 全部朗读进行中标记，置 false 即停止
+
+  // 五上为新版教材 Unit 1-6，其他册为老版 Module 1-10
+  function refreshUnitOptions() {
+    const isNewBook = gradeSel.value === '5' && semesterSel.value === '1';
+    const label = isNewBook ? 'Unit' : 'Module';
+    const count = isNewBook ? 6 : 10;
+    const prev = unitSel.value;
+    unitSel.innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i + 1}">${label} ${i + 1}</option>`).join('');
+    if (prev && +prev <= count) unitSel.value = prev;
+  }
+  refreshUnitOptions();
+
+  async function loadWords() {
+    stopPlayAll();
+    words = await api(`/api/words?grade=${gradeSel.value}&semester=${semesterSel.value}&unit=${unitSel.value}`);
+    document.getElementById('counter').textContent = `共 ${words.length} 个单词`;
+    listEl.innerHTML = words.map((w, i) => `
+      <div class="word-row" id="row-${i}" onclick="playOne(${i})">
+        <span class="word-idx">${i + 1}</span>
+        <span class="word-emoji-sm">${wordEmoji(w.english)}</span>
+        <span class="word-en">${w.english}</span>
+        <span class="word-pho">${w.phonetic || ''}</span>
+        <span class="word-cn">${w.chinese}</span>
+        <span class="word-speaker">🔊</span>
+      </div>`).join('');
+  }
+
+  function highlight(i) {
+    document.querySelectorAll('.word-row.reading').forEach(el => el.classList.remove('reading'));
+    if (i >= 0) {
+      const row = document.getElementById('row-' + i);
+      row.classList.add('reading');
+      row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+
+  // 点单个词发音
+  function playOne(i) {
+    stopPlayAll();
+    highlight(i);
+    speak(words[i].english);
+    setTimeout(() => highlight(-1), 1500);
+  }
+
+  // 全部朗读：逐词发音 + 高亮跟随，读完一遍自动停
+  async function playAllWords() {
+    playing = true;
+    playBtn.textContent = '⏸️ 停止朗读';
+    for (let i = 0; i < words.length && playing; i++) {
+      highlight(i);
+      await speakAsync(words[i].english);
+      if (!playing) break;
+      await new Promise(r => setTimeout(r, 600)); // 词间停顿，留给孩子跟读
+    }
+    stopPlayAll();
+  }
+
+  function stopPlayAll() {
+    playing = false;
+    playBtn.textContent = '▶️ 全部朗读';
+    highlight(-1);
+    if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+  }
+
+  playBtn.onclick = () => playing ? stopPlayAll() : playAllWords();
+  gradeSel.onchange = semesterSel.onchange = () => { refreshUnitOptions(); loadWords().catch(e => showToast(e.message, false)); };
+  unitSel.onchange = () => loadWords().catch(e => showToast(e.message, false));
+
+  // 初始范围：优先取 URL 参数（从首页带过来），否则默认五年级上册 Unit 1
+  (() => {
+    const p = getScopeParams();
+    if (p.grade) gradeSel.value = p.grade;
+    else gradeSel.value = '5';
+    if (p.semester) semesterSel.value = p.semester;
+    refreshUnitOptions();
+    if (p.unit) unitSel.value = p.unit;
+    loadWords().catch(e => showToast(e.message, false));
+  })();
+</script>
+</body>
+</html>

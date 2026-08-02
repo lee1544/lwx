@@ -1,0 +1,7 @@
+target/
+*.class
+.idea/
+*.iml
+.vscode/
+.settings/
+src/main/resources/application-prod.properties

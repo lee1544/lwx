@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class StudyService {
 
-    public static final Long DEFAULT_USER_ID = 1L;
     private static final int MASTER_CORRECT_COUNT = 5;
     private static final int MASTER_STREAK = 3;
     private static final int WRONG_RESOLVE_STREAK = 3;
@@ -41,6 +40,7 @@ public class StudyService {
     private final AnswerRecordRepository answerRecordRepository;
     private final WrongBookRepository wrongBookRepository;
     private final UserProfileRepository userProfileRepository;
+    private final CurrentUserService currentUserService;
 
     @Transactional
     public AnswerResponse answer(AnswerRequest request) {
@@ -51,7 +51,7 @@ public class StudyService {
         // 1. 答题流水
         AnswerRecord record = new AnswerRecord();
         record.setWordId(request.getWordId());
-        record.setUserId(DEFAULT_USER_ID);
+        record.setUserId(currentUserService.currentUserId());
         record.setMode(request.getMode());
         record.setCorrect(request.getCorrect());
         record.setAnsweredAt(now);
@@ -59,11 +59,11 @@ public class StudyService {
 
         // 2. 掌握度
         WordProgress progress = progressRepository
-                .findByWordIdAndUserId(request.getWordId(), DEFAULT_USER_ID)
+                .findByWordIdAndUserId(request.getWordId(), currentUserService.currentUserId())
                 .orElseGet(() -> {
                     WordProgress p = new WordProgress();
                     p.setWordId(request.getWordId());
-                    p.setUserId(DEFAULT_USER_ID);
+                    p.setUserId(currentUserService.currentUserId());
                     return p;
                 });
         ProgressStatus beforeStatus = progress.getStatus();
@@ -91,11 +91,11 @@ public class StudyService {
         boolean wrongResolved = false;
         if (!request.getCorrect()) {
             WrongBook wrong = wrongBookRepository
-                    .findByWordIdAndUserId(request.getWordId(), DEFAULT_USER_ID)
+                    .findByWordIdAndUserId(request.getWordId(), currentUserService.currentUserId())
                     .orElseGet(() -> {
                         WrongBook w = new WrongBook();
                         w.setWordId(request.getWordId());
-                        w.setUserId(DEFAULT_USER_ID);
+                        w.setUserId(currentUserService.currentUserId());
                         return w;
                     });
             wrong.setWrongCount(wrong.getWrongCount() + 1);
@@ -106,7 +106,7 @@ public class StudyService {
             wrongBookRepository.save(wrong);
         } else {
             WrongBook wrong = wrongBookRepository
-                    .findByWordIdAndUserId(request.getWordId(), DEFAULT_USER_ID)
+                    .findByWordIdAndUserId(request.getWordId(), currentUserService.currentUserId())
                     .orElse(null);
             if (wrong != null && !wrong.getResolved()) {
                 wrong.setStreakCorrect(wrong.getStreakCorrect() + 1);
@@ -137,7 +137,7 @@ public class StudyService {
     /** 取单词卡组：未掌握（NEW/LEARNING）的词优先 */
     public List<CardVO> getCards(Integer grade, Integer semester, Integer unit, int count) {
         List<Word> words = wordRepository.findByGradeAndSemesterAndUnit(grade, semester, unit);
-        Map<Long, WordProgress> progressMap = progressRepository.findByUserId(DEFAULT_USER_ID)
+        Map<Long, WordProgress> progressMap = progressRepository.findByUserId(currentUserService.currentUserId())
                 .stream().collect(Collectors.toMap(WordProgress::getWordId, p -> p));
         // 未掌握在前，已掌握在后
         words.sort(Comparator.comparingInt(w -> {
@@ -157,9 +157,9 @@ public class StudyService {
     }
 
     public UserProfile getOrCreateProfile() {
-        return userProfileRepository.findById(DEFAULT_USER_ID).orElseGet(() -> {
+        return userProfileRepository.findById(currentUserService.currentUserId()).orElseGet(() -> {
             UserProfile p = new UserProfile();
-            p.setId(DEFAULT_USER_ID);
+            p.setId(currentUserService.currentUserId());
             p.setNickname("小朋友");
             return userProfileRepository.save(p);
         });

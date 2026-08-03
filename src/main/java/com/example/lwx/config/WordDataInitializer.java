@@ -23,7 +23,7 @@ import java.util.Objects;
 
 /**
  * 启动时导入/同步词库种子数据（增量幂等）：
- * 以「年级-学期-单词」为唯一键，新词插入，已有词同步单元/释义/音标，
+ * 以「年级-学期-单元-单词」为唯一键，新词插入，已有词同步单元/释义/音标，
  * 不删除任何已有词（避免破坏答题记录外键）。
  */
 @Slf4j
@@ -32,7 +32,7 @@ import java.util.Objects;
 public class WordDataInitializer implements CommandLineRunner {
 
     private static final String[] SEED_FILES = {
-            "data/words_grade4.json", "data/words_grade5.json", "data/words_grade6.json"
+            "data/words_grade0.json", "data/words_grade4.json", "data/words_grade5.json", "data/words_grade6.json"
     };
 
     private final WordRepository wordRepository;
@@ -65,10 +65,12 @@ public class WordDataInitializer implements CommandLineRunner {
                 added++;
             } else if (!Objects.equals(old.getUnit(), w.getUnit())
                     || !Objects.equals(old.getChinese(), w.getChinese())
-                    || !Objects.equals(old.getPhonetic(), w.getPhonetic())) {
+                    || !Objects.equals(old.getPhonetic(), w.getPhonetic())
+                    || !Objects.equals(old.getExample(), w.getExample())) {
                 old.setUnit(w.getUnit());
                 old.setChinese(w.getChinese());
                 old.setPhonetic(w.getPhonetic());
+                old.setExample(w.getExample());
                 toSave.add(old);
                 updated++;
             }
@@ -83,6 +85,6 @@ public class WordDataInitializer implements CommandLineRunner {
     }
 
     private String keyOf(Word w) {
-        return w.getGrade() + "-" + w.getSemester() + "-" + w.getEnglish().trim().toLowerCase();
+        return w.getGrade() + "-" + w.getSemester() + "-" + w.getUnit() + "-" + w.getEnglish().trim().toLowerCase();
     }
 }

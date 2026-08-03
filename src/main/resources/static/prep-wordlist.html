@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>识字表 - 幼小衔接</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>📖 幼小衔接 · 单词表</h1></div>
+
+  <div class="panel">
+    <div class="scope-bar">
+      <label class="scope-item">
+        <span class="scope-label">📕 册</span>
+        <select id="semester">
+          <option value="1">拼音识字</option>
+          <option value="2">英文启蒙</option>
+        </select>
+      </label>
+      <label class="scope-item">
+        <span class="scope-label">📌 单元</span>
+        <select id="unit"></select>
+      </label>
+    </div>
+    <div class="mt16 center">
+      <button class="btn btn-green" id="playAll">▶️ 全部朗读</button>
+      <span class="counter-chip" id="counter">共 0 个</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="wordList" class="word-list"></div>
+  </div>
+
+  <div class="center mt16">
+    <a class="btn" href="prep.html">🎒 回幼小衔接</a>
+  </div>
+</div>
+<script src="js/common.js?v=10"></script>
+<script src="js/word-emoji.js"></script>
+<script>
+  const semesterSel = document.getElementById('semester');
+  const unitSel = document.getElementById('unit');
+  const listEl = document.getElementById('wordList');
+  const playBtn = document.getElementById('playAll');
+  let words = [];
+  let playing = false;
+
+  function refreshUnits() {
+    const s = +semesterSel.value;
+    const units = PREP_UNITS['0-' + s] || {};
+    unitSel.innerHTML = Object.entries(units).map(([u, name]) =>
+      `<option value="${u}">${name}</option>`
+    ).join('');
+  }
+
+  async function loadWords() {
+    stopPlay();
+    const raw = await api(`/api/words?grade=0&semester=${semesterSel.value}&unit=${unitSel.value}`);
+    const seen = new Set();
+    words = [...raw].reverse().filter(w => {
+      if (seen.has(w.english)) return false;
+      seen.add(w.english);
+      return true;
+    }).reverse();
+    setPinyinScope(words, { grade: '0', semester: semesterSel.value });
+    document.getElementById('counter').textContent = `共 ${words.length} 个`;
+    const isPinyin = +semesterSel.value === 1;
+    const isColor = +semesterSel.value === 2 && +unitSel.value === 3;
+    const COLOR_MAP = {red:'#e74c3c',yellow:'#f1c40f',blue:'#3498db',green:'#2ecc71',orange:'#e67e22',black:'#2c3e50',white:'#ecf0f1',pink:'#e91e90',purple:'#9b59b6',brown:'#8b4513',gray:'#95a5a6',grey:'#95a5a6'};
+    listEl.innerHTML = words.map((w, i) => {
+      const display = isPinyin ? (w.phonetic || w.english) : w.english;
+      const color = isColor ? COLOR_MAP[w.english] : null;
+      return `
+      <div class="word-row" id="row-${i}" onclick="playOne(${i})">
+        <span class="word-idx">${i + 1}</span>
+        ${color ? `<span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${color};border:1px solid rgba(0,0,0,.15);flex-shrink:0"></span>` : ''}
+        <span class="word-en">${display}</span>
+        <span class="word-cn">${w.chinese}</span>
+        <span class="word-speaker">🔊</span>
+      </div>`;
+    }).join('');
+  }
+
+  function highlight(i) {
+    document.querySelectorAll('.word-row.reading').forEach(el => el.classList.remove('reading'));
+    if (i >= 0) {
+      const row = document.getElementById('row-' + i);
+      if (row) {
+        row.classList.add('reading');
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+  }
+
+  function speakWord(w) {
+    if (+w.semester === 2) {
+      const text = w.english.length === 1 ? w.english.toUpperCase() : w.english;
+      playEn(text);
+    } else if (+w.unit >= 1 && +w.unit <= 4 && PINYIN_AUDIO[w.english]) {
+      speak(w.english);
+    } else {
+      speak(w.chinese, true);
+    }
+  }
+
+  function playOne(i) {
+    stopPlay();
+    highlight(i);
+    speakWord(words[i]);
+    setTimeout(() => highlight(-1), 1500);
+  }
+
+  async function playAll() {
+    playing = true;
+    playBtn.textContent = '⏸️ 停止';
+    for (let i = 0; i < words.length && playing; i++) {
+      highlight(i);
+      const w = words[i];
+      if (+w.semester === 2) {
+        const text = w.english.length === 1 ? w.english.toUpperCase() : w.english;
+        await new Promise(resolve => {
+          const audio = new Audio('https://dict.youdao.com/dictvoice?type=2&audio=' + encodeURIComponent(text));
+          audio.onended = resolve; audio.onerror = resolve;
+          audio.play().catch(resolve); setTimeout(resolve, 3000);
+        });
+      } else if (+w.unit >= 1 && +w.unit <= 4 && PINYIN_AUDIO[w.english]) {
+        await speakAsync(w.english);
+      } else {
+        await speakAsync(w.chinese, true);
+      }
+      if (!playing) break;
+      await new Promise(r => setTimeout(r, 500));
+    }
+    stopPlay();
+  }
+
+  function stopPlay() {
+    playing = false;
+    playBtn.textContent = '▶️ 全部朗读';
+    highlight(-1);
+    if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+  }
+
+  playBtn.onclick = () => playing ? stopPlay() : playAll();
+  semesterSel.onchange = () => { refreshUnits(); loadWords().catch(e => showToast(e.message, false)); };
+  unitSel.onchange = () => loadWords().catch(e => showToast(e.message, false));
+
+  // 初始范围：URL 参数优先
+  (() => {
+    const p = new URLSearchParams(location.search);
+    if (p.get('semester')) semesterSel.value = p.get('semester');
+    refreshUnits();
+    if (p.get('unit')) unitSel.value = p.get('unit');
+    loadWords().catch(e => showToast(e.message, false));
+  })();
+</script>
+</body>
+</html>

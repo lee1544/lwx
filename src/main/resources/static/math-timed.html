@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>限时挑战 - 李文馨学数学</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <div class="container">
@@ -61,7 +61,7 @@
     </div>
   </div>
 </div>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=10"></script>
 <script>
   const DURATION = 60;
   let pool = [], idx = 0, timeLeft = DURATION, timer = null;
@@ -75,9 +75,12 @@
   }
 
   async function loadPool() {
-    const types = ['DECIMAL', 'INTEGER', 'SMART'];
+    // 启蒙（level=0）只出整数加减题
+    const lv = new URLSearchParams(location.search).get('level');
+    const level = lv === '0' ? 0 : 2;
+    const types = level === 0 ? ['INTEGER'] : ['DECIMAL', 'INTEGER', 'SMART'];
     const batches = await Promise.all(
-      types.map(t => api(`/api/math/problems?type=${t}&level=2&count=15`))
+      types.map(t => api(`/api/math/problems?type=${t}&level=${level}&count=15`))
     );
     pool = batches.flat();
     pool.sort(() => Math.random() - 0.5);

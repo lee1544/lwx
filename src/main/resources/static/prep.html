@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>幼小衔接 - 李文馨背单词</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🌟 <span id="titleName">加载中</span>幼小衔接 🌟</h1>
+    <div class="header-user">
+      <div class="avatar-wrap">
+        <div class="avatar" id="avatarBtn"><span id="avatarText">🙂</span></div>
+        <div class="avatar-menu" id="avatarMenu" style="display:none">
+          <div class="avatar-menu-item" onclick="openProfile()">👤 个人信息</div>
+          <div class="avatar-menu-item" id="menuAdmin" style="display:none" onclick="location.href='admin.html'">👨‍👩‍👧 家长管理</div>
+          <div class="avatar-menu-item" onclick="doLogout()">🚪 退出登录</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="switch-wrap">
+    <div class="subject-switch">
+      <a class="en" href="index.html">📖 背单词</a>
+      <a class="math" href="math.html">🔢 学数学</a>
+      <a class="active prep" href="prep.html">🎒 幼小衔接</a>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>选择科目</h3>
+    <div class="type-pick" id="subjectPick">
+      <div class="chip active" data-subject="pinyin">🐉 拼音识字</div>
+      <div class="chip" data-subject="english">🇬🇧 英文启蒙</div>
+      <div class="chip" data-subject="math">🔢 数学启蒙</div>
+    </div>
+  </div>
+
+  <!-- 拼音识字 -->
+  <div class="panel prep-panel" id="panel-pinyin">
+    <h3>🐉 拼音识字</h3>
+    <p class="prep-desc">声母、韵母、整体认读、拼读，配上识字主题单元，每天 10 分钟打牢拼音基础。</p>
+    <div class="mode-grid">
+      <a class="mode-btn mode-wordlist" href="prep-wordlist.html?semester=1">📖 识字表<span class="mode-sub">浏览全部词条</span></a>
+      <a class="mode-btn mode-card" href="study.html?grade=0&semester=1&unit=1">🖼️ 看图识字<span class="mode-sub">大字卡认读</span></a>
+      <a class="mode-btn mode-timed" href="prep-daily.html?semester=1">🔔 每日复习<span class="mode-sub">巩固已学</span></a>
+    </div>
+  </div>
+
+  <!-- 英文启蒙 -->
+  <div class="panel prep-panel" id="panel-english" style="display:none">
+    <h3>🇬🇧 英文启蒙</h3>
+    <p class="prep-desc">字母、数字、颜色、动物、食物、问候……用图片和读音认识 84 个基础单词。</p>
+    <div class="mode-grid">
+      <a class="mode-btn mode-wordlist" href="prep-wordlist.html?semester=2">📖 识字表<span class="mode-sub">浏览全部词条</span></a>
+      <a class="mode-btn mode-card" href="study.html?grade=0&semester=2&unit=1">🖼️ 看图识字<span class="mode-sub">大字卡认读</span></a>
+      <a class="mode-btn mode-timed" href="prep-daily.html?semester=2">🔔 每日复习<span class="mode-sub">巩固已学</span></a>
+    </div>
+  </div>
+
+  <!-- 数学启蒙 -->
+  <div class="panel prep-panel" id="panel-math" style="display:none">
+    <h3>🔢 数学启蒙</h3>
+    <p class="prep-desc">10 以内的加减法，结果都是非负的，循序渐进，先从 5 以内的数手指开始。</p>
+    <div class="mode-grid">
+      <a class="mode-btn mode-card" href="math-quiz.html?type=INTEGER&level=0">➕ 10 以内加减<span class="mode-sub">每组 10 题</span></a>
+      <a class="mode-btn mode-timed" href="math-timed.html?level=0">⏱️ 60 秒挑战<span class="mode-sub">启蒙版</span></a>
+      <a class="mode-btn mode-wrong" href="math-wrong.html">📕 数学错题本<span class="mode-sub">错题重练</span></a>
+    </div>
+  </div>
+
+  <div class="center mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
+</div>
+
+<script src="js/common.js?v=10"></script>
+<script>
+  document.getElementById('subjectPick').onclick = e => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    document.querySelectorAll('#subjectPick .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    document.querySelectorAll('.prep-panel').forEach(p => p.style.display = 'none');
+    document.getElementById('panel-' + chip.dataset.subject).style.display = '';
+  };
+</script>
+</body>
+</html>

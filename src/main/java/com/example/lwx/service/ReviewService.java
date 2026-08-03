@@ -23,7 +23,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ReviewService {
 
-    private static final Long USER_ID = StudyService.DEFAULT_USER_ID;
     /** 每日复习上限，存量词到期扎堆时自然分批 */
     private static final int DAILY_LIMIT = 15;
     /** 间隔序列：掌握后第 3 天首考，之后 7/15/30 天 */
@@ -32,6 +31,7 @@ public class ReviewService {
 
     private final WordProgressRepository progressRepository;
     private final WordRepository wordRepository;
+    private final CurrentUserService currentUserService;
 
     /** 今日到期复习词（≤15 个），顺带给存量已掌握词补排期 */
     @Transactional
@@ -40,7 +40,7 @@ public class ReviewService {
         // 存量 MASTERED 词（历史无排期字段，review_round=null）首次补上"3 天后到期"；
         // 已毕业词 review_round=4 且 next=null，保持不动
         List<WordProgress> unscheduled = progressRepository
-                .findByUserIdAndStatusAndNextReviewDateIsNull(USER_ID, ProgressStatus.MASTERED);
+                .findByUserIdAndStatusAndNextReviewDateIsNull(currentUserService.currentUserId(), ProgressStatus.MASTERED);
         List<WordProgress> legacy = new ArrayList<>();
         for (WordProgress p : unscheduled) {
             if (p.getReviewRound() == null) {
@@ -54,7 +54,7 @@ public class ReviewService {
         }
 
         List<WordProgress> due = progressRepository
-                .findByUserIdAndStatusAndNextReviewDateLessThanEqual(USER_ID, ProgressStatus.MASTERED, today);
+                .findByUserIdAndStatusAndNextReviewDateLessThanEqual(currentUserService.currentUserId(), ProgressStatus.MASTERED, today);
         due.sort(Comparator.comparing(WordProgress::getNextReviewDate));
         List<WordProgress> picked = due.stream().limit(DAILY_LIMIT).collect(Collectors.toList());
 
@@ -84,7 +84,7 @@ public class ReviewService {
     /** 复习作答：只管轮次与排期；星星/错词本由前端 submitAnswer 复用现有逻辑 */
     @Transactional
     public void answer(Long wordId, boolean correct) {
-        WordProgress progress = progressRepository.findByWordIdAndUserId(wordId, USER_ID)
+        WordProgress progress = progressRepository.findByWordIdAndUserId(wordId, currentUserService.currentUserId())
                 .orElseThrow(() -> new BusinessException("这个词还没有学习记录"));
         LocalDate today = LocalDate.now();
         if (correct) {

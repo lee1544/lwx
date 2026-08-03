@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家长管理 - 分配账号</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+  <div class="container auth-wrap">
+    <div class="header"><h1>👨‍👩‍👧 家长管理</h1></div>
+
+    <div class="panel">
+      <h3 id="formTitle">➕ 分配新账号</h3>
+      <input id="username" class="login-input" placeholder="用户名（孩子登录用）" autocomplete="off">
+      <input id="password" type="text" class="login-input" placeholder="密码（至少 4 位，修改时留空则不重置）" autocomplete="off">
+      <input id="nickname" class="login-input" placeholder="昵称（选填，如：小明）" autocomplete="off">
+      <button class="login-btn" onclick="submitForm()" id="submitBtn">创建账号</button>
+      <a href="javascript:resetForm()" id="cancelEdit" style="display:none" class="auth-back">取消修改</a>
+      <div class="login-msg" id="adminMsg"></div>
+    </div>
+
+    <div class="panel">
+      <h3>📋 已分配账号</h3>
+      <div id="userList"><div class="acc-empty">加载中…</div></div>
+    </div>
+
+    <a class="auth-back" href="index.html">← 返回学习首页</a>
+  </div>
+  <script src="js/common.js?v=10"></script>
+  <script>
+    let editingId = null;
+
+    async function loadUsers() {
+      const el = document.getElementById('userList');
+      try {
+        const users = await api('/api/auth/users');
+        el.innerHTML = users.length ? users.map(u => `
+          <div class="acc-item" style="margin-top:8px">
+            <div class="acc-main">
+              <b>${u.nickname || u.username}</b>
+              <div class="acc-sub">用户名：${u.username} · ID：${u.id}</div>
+            </div>
+            <button class="acc-edit" onclick="editUser(${u.id}, '${u.username}', '${(u.nickname || '').replace(/'/g, "\\'")}')">✏️ 修改</button>
+          </div>`).join('')
+          : '<div class="acc-empty">还没有账号</div>';
+      } catch (e) {
+        el.innerHTML = `<div class="acc-empty">${e.message}</div>`;
+      }
+    }
+
+    function editUser(id, username, nickname) {
+      editingId = id;
+      document.getElementById('username').value = username;
+      document.getElementById('password').value = '';
+      document.getElementById('nickname').value = nickname;
+      document.getElementById('formTitle').textContent = '✏️ 修改账号（ID ' + id + '）';
+      document.getElementById('submitBtn').textContent = '保存修改';
+      document.getElementById('cancelEdit').style.display = 'inline-block';
+      document.getElementById('adminMsg').textContent = '密码留空表示不修改';
+    }
+
+    function resetForm() {
+      editingId = null;
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('nickname').value = '';
+      document.getElementById('formTitle').textContent = '➕ 分配新账号';
+      document.getElementById('submitBtn').textContent = '创建账号';
+      document.getElementById('cancelEdit').style.display = 'none';
+      document.getElementById('adminMsg').textContent = '';
+    }
+
+    async function submitForm() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const nickname = document.getElementById('nickname').value.trim();
+      const msg = document.getElementById('adminMsg');
+      msg.textContent = '';
+      if (!username) { msg.textContent = '用户名不能为空'; return; }
+      if (!editingId && (!password || password.length < 4)) { msg.textContent = '新账号密码不能为空，且至少 4 位'; return; }
+      if (editingId && password && password.length < 4) { msg.textContent = '新密码至少 4 位'; return; }
+      const body = { username, password: password || null, nickname: nickname || null };
+      try {
+        if (editingId) {
+          await api('/api/auth/users/' + editingId, { method: 'PUT', body: JSON.stringify(body) });
+          msg.textContent = '✅ 已保存修改';
+        } else {
+          await api('/api/auth/users', { method: 'POST', body: JSON.stringify(body) });
+          msg.textContent = '✅ 已创建账号 ' + username;
+        }
+        resetForm();
+        loadUsers();
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

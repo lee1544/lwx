@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>单词表 - 李文馨背单词</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <div class="container">
@@ -16,7 +16,7 @@
         <span class="scope-label">🎒 年级</span>
         <select id="grade">
           <option value="4">四年级</option>
-          <option value="5">五年级</option>
+          <option value="5" selected>五年级</option>
           <option value="6">六年级</option>
         </select>
       </label>
@@ -44,7 +44,7 @@
 
   <div class="center mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
 </div>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=10"></script>
 <script src="js/word-emoji.js"></script>
 <script>
   const gradeSel = document.getElementById('grade');
@@ -55,20 +55,36 @@
   let words = [];
   let playing = false;   // 全部朗读进行中标记，置 false 即停止
 
+  function updateSemesterLabels() {
+    const opts = semesterSel.options;
+    opts[0].text = '上册';
+    opts[1].text = '下册';
+  }
+
   // 五上为新版教材 Unit 1-6，其他册为老版 Module 1-10
   function refreshUnitOptions() {
-    const isNewBook = gradeSel.value === '5' && semesterSel.value === '1';
-    const label = isNewBook ? 'Unit' : 'Module';
-    const count = isNewBook ? 6 : 10;
+    const g = +gradeSel.value, s = +semesterSel.value;
+    const prep = PREP_UNITS[g + '-' + s];
+    let options = '';
+    if (prep) {
+      options = Object.entries(prep).map(([u, name]) => `<option value="${u}">${name}</option>`).join('');
+    } else {
+      const isNewBook = g === 5 && s === 1;
+      const label = isNewBook ? 'Unit' : 'Module';
+      const count = isNewBook ? 6 : 10;
+      options = Array.from({ length: count }, (_, i) => `<option value="${i + 1}">${label} ${i + 1}</option>`).join('');
+    }
     const prev = unitSel.value;
-    unitSel.innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i + 1}">${label} ${i + 1}</option>`).join('');
-    if (prev && +prev <= count) unitSel.value = prev;
+    unitSel.innerHTML = options;
+    if ([...unitSel.options].some(o => o.value === prev)) unitSel.value = prev;
   }
+  updateSemesterLabels();
   refreshUnitOptions();
 
   async function loadWords() {
     stopPlayAll();
     words = await api(`/api/words?grade=${gradeSel.value}&semester=${semesterSel.value}&unit=${unitSel.value}`);
+    setPinyinScope(words, { grade: gradeSel.value, semester: semesterSel.value });
     document.getElementById('counter').textContent = `共 ${words.length} 个单词`;
     listEl.innerHTML = words.map((w, i) => `
       <div class="word-row" id="row-${i}" onclick="playOne(${i})">
@@ -119,7 +135,7 @@
   }
 
   playBtn.onclick = () => playing ? stopPlayAll() : playAllWords();
-  gradeSel.onchange = semesterSel.onchange = () => { refreshUnitOptions(); loadWords().catch(e => showToast(e.message, false)); };
+  gradeSel.onchange = semesterSel.onchange = () => { updateSemesterLabels(); refreshUnitOptions(); loadWords().catch(e => showToast(e.message, false)); };
   unitSel.onchange = () => loadWords().catch(e => showToast(e.message, false));
 
   // 初始范围：优先取 URL 参数（从首页带过来），否则默认五年级上册 Unit 1

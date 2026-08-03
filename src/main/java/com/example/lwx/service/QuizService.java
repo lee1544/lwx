@@ -22,6 +22,7 @@ public class QuizService {
 
     private final WordRepository wordRepository;
     private final WrongBookRepository wrongBookRepository;
+    private final CurrentUserService currentUserService;
 
     /**
      * 出题。mode: choice/spelling/listening；scope=wrongbook 时忽略年级参数
@@ -55,7 +56,7 @@ public class QuizService {
     private List<Word> loadPool(String scope, Integer grade, Integer semester, Integer unit) {
         if ("wrongbook".equals(scope)) {
             List<Long> wordIds = wrongBookRepository
-                    .findByUserIdAndResolvedFalse(StudyService.DEFAULT_USER_ID)
+                    .findByUserIdAndResolvedFalse(currentUserService.currentUserId())
                     .stream().map(WrongBook::getWordId).collect(Collectors.toList());
             return wordRepository.findAllById(wordIds);
         }

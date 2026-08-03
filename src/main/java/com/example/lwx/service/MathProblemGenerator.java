@@ -16,21 +16,26 @@ public class MathProblemGenerator {
 
     public MathProblemVO generate(MathProblemType type, int level) {
         MathProblemVO vo;
-        switch (type) {
-            case DECIMAL:
-                vo = decimal(level);
-                break;
-            case INTEGER:
-                vo = integer(level);
-                break;
-            case SMART:
-                vo = smart(level);
-                break;
-            default:
-                vo = integer(level);
-                break;
+        if (level <= 0) {
+            // 幼小衔接启蒙：10 以内加减，强制整数题
+            vo = integer(0);
+        } else {
+            switch (type) {
+                case DECIMAL:
+                    vo = decimal(level);
+                    break;
+                case INTEGER:
+                    vo = integer(level);
+                    break;
+                case SMART:
+                    vo = smart(level);
+                    break;
+                default:
+                    vo = integer(level);
+                    break;
+            }
         }
-        vo.setType(type.name());
+        vo.setType((level <= 0 ? MathProblemType.INTEGER : type).name());
         vo.setLevel(level);
         return vo;
     }
@@ -82,6 +87,15 @@ public class MathProblemGenerator {
 
     private MathProblemVO integer(int level) {
         ThreadLocalRandom r = ThreadLocalRandom.current();
+        if (level <= 0) {
+            // 幼小衔接启蒙：10 以内加减法，结果非负
+            if (r.nextBoolean()) {
+                int a = r.nextInt(1, 10), b = r.nextInt(1, 11 - a);
+                return vo(a + " + " + b, BigDecimal.valueOf(a + b));
+            }
+            int a = r.nextInt(2, 10), b = r.nextInt(1, a);
+            return vo(a + " - " + b, BigDecimal.valueOf(a - b));
+        }
         if (level <= 1) {
             switch (r.nextInt(4)) {
                 case 0: {

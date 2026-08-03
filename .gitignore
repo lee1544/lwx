@@ -1,7 +1,27 @@
-target/
-*.class
+# ===== IDE / 编辑器 =====
 .idea/
 *.iml
 .vscode/
 .settings/
+.project
+.classpath
+
+# ===== 构建产物 =====
+target/
+*.class
+*.log
+logs/
+
+# ===== Node 工具（图片处理 jimp） =====
+node_modules/
+
+# ===== 图片生成脚本（含 API Key，勿提交） =====
+generate_prep_images.mjs
+
+# ===== 临时/中间文件 =====
+number_grid.png
+*.tmp
+*.bak
+
+# ===== 本地/生产配置（含密钥） =====
 src/main/resources/application-prod.properties

@@ -1,19 +1,32 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>数学口算 - 李文馨背单词</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <div class="container">
-  <div class="header"><h1>🌟 李文馨学数学 🌟</h1></div>
+  <div class="header">
+    <h1>🌟 <span id="titleName">加载中</span>学数学 🌟</h1>
+    <div class="header-user">
+      <div class="avatar-wrap">
+        <div class="avatar" id="avatarBtn"><span id="avatarText">🙂</span></div>
+        <div class="avatar-menu" id="avatarMenu" style="display:none">
+          <div class="avatar-menu-item" onclick="openProfile()">👤 个人信息</div>
+          <div class="avatar-menu-item" id="menuAdmin" style="display:none" onclick="location.href='admin.html'">👨‍👩‍👧 家长管理</div>
+          <div class="avatar-menu-item" onclick="doLogout()">🚪 退出登录</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="switch-wrap">
     <div class="subject-switch">
       <a class="en" href="index.html">📖 背单词</a>
       <a class="active math" href="math.html">🔢 学数学</a>
+      <a class="prep" href="prep.html">🎒 幼小衔接</a>
     </div>
   </div>
 
@@ -92,7 +105,17 @@
     <div id="todayBody"></div>
   </div>
 </div>
-<script src="js/common.js"></script>
+
+<!-- 个人信息弹窗 -->
+<div class="modal-mask" id="profileModal" style="display:none" onclick="closeProfile()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span>👤 个人信息</span><button class="modal-close" onclick="closeProfile()">✕</button></div>
+    <div class="profile-row"><span>昵称</span><b id="profileNick">-</b></div>
+    <div class="profile-row"><span>用户名</span><b id="profileUsername">-</b></div>
+    <div class="profile-row"><span>角色</span><b id="profileRole">-</b></div>
+  </div>
+</div>
+<script src="js/common.js?v=10"></script>
 <script>
   let type = 'DECIMAL', level = 2;
 

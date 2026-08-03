@@ -23,16 +23,17 @@ public class WrongBookService {
 
     private final WrongBookRepository wrongBookRepository;
     private final WordRepository wordRepository;
+    private final CurrentUserService currentUserService;
 
     public List<WrongWordVO> listUnresolved() {
         return toVO(wrongBookRepository
-                .findByUserIdAndResolvedFalse(StudyService.DEFAULT_USER_ID));
+                .findByUserIdAndResolvedFalse(currentUserService.currentUserId()));
     }
 
     /** 已消灭的历史错词，按消灭时间倒序 */
     public List<WrongWordVO> listResolved() {
         List<WrongWordVO> list = toVO(wrongBookRepository
-                .findByUserIdAndResolvedTrue(StudyService.DEFAULT_USER_ID));
+                .findByUserIdAndResolvedTrue(currentUserService.currentUserId()));
         list.sort((a, b) -> String.valueOf(b.getResolvedAt()).compareTo(String.valueOf(a.getResolvedAt())));
         return list;
     }

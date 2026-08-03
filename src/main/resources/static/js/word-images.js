@@ -1,6 +1,9 @@
 // 单词专属可爱插画（AI 生成，存 img/words/ 目录）
 // 列表里有的词用插画，没有的词自动退回 emoji 配图
 const WORD_IMAGE_LIST = [
+  // 英语启蒙数字
+  'one','two','three','four','five','six','seven','eight','nine','ten','zero',
+  // 颜色（CSS圆块，不用图片）
   // 五年级上册 Unit 1（食物与健康）
   'plate', 'group', 'food-group', 'fruit', 'candy', 'chocolate', 'cola', 'chips',
   'soup', 'potato', 'choose', 'meat', 'letter', 'stomach', 'enough', 'thats-enough',
@@ -12,7 +15,7 @@ const WORD_IMAGE_LIST = [
   'metal', 'into', 'turn-into', 'newspaper', 'flat', 'beginning', 'off',
   'take-off', 'seat', 'land', 'shop',
   // Unit 3（友谊）
-  'friendship', 'unhappy', 'both', 'funny', 'musical', 'difference', 'er',
+  'friendship', 'unhappy', 'both', 'funny', 'musical', 'difference',
   'rabbit', 'key', 'parent', 'tip', 'similar', 'plan', 'openly',
   // Unit 4（健康目标）
   'goal', 'drink', 'healthily', 'exercise', 'survey', 'top', 'test', 'october',

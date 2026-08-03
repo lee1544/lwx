@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>每日复习 - 幼小衔接</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>🔔 幼小衔接 · 每日复习</h1></div>
+
+  <!-- 阶段一：学习 -->
+  <div id="learnStage" style="display:none">
+    <div class="panel center">
+      <div style="font-size:18px;font-weight:700">今天要复习 <span style="color:var(--orange-deep)" id="learnCount">10</span> 个词</div>
+      <div style="color:var(--ink-soft);font-size:14px;margin-top:4px">点击每个词听发音、跟读几遍，记住了再开始小测</div>
+    </div>
+    <div class="panel">
+      <div id="learnList" class="word-list"></div>
+    </div>
+    <div class="center mt16">
+      <button class="btn btn-green" id="startQuiz" style="font-size:22px;padding:14px 46px">🚀 开始小测</button>
+    </div>
+  </div>
+
+  <!-- 阶段二：小测（只做选择题，不拼写） -->
+  <div id="quizStage" style="display:none">
+    <div class="panel center">
+      <span class="counter-chip" id="quizProgress"></span>
+      <div id="questionArea" class="mt16"></div>
+    </div>
+  </div>
+
+  <!-- 阶段三：成绩单 -->
+  <div id="resultStage" style="display:none">
+    <div class="panel center">
+      <div style="font-size:56px" id="resultEmoji"></div>
+      <div style="font-size:24px;font-weight:800;margin-top:6px" id="resultTitle"></div>
+      <div style="font-size:17px;color:var(--ink-soft);margin-top:6px" id="resultDetail"></div>
+      <div class="mt16"><button class="btn btn-green" id="nextTaskBtn" style="font-size:20px;padding:12px 38px">🔄 再来一组</button></div>
+    </div>
+    <div class="panel">
+      <h3>本组成绩</h3>
+      <div id="resultList" class="word-list"></div>
+    </div>
+  </div>
+
+  <div class="center mt16">
+    <a class="btn" href="prep.html">🎒 回幼小衔接</a>
+  </div>
+</div>
+<script src="js/common.js?v=10"></script>
+<script src="js/word-emoji.js"></script>
+<script>
+  let allWords = [];
+  let taskWords = [];
+  let queue = [];
+  let wrongSet = new Set();
+  let total = 0;
+
+  const stages = { learn: 'learnStage', quiz: 'quizStage', result: 'resultStage' };
+  function showStage(name) {
+    Object.values(stages).forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById(stages[name]).style.display = '';
+  }
+
+  // 随机选 10 个词
+  function pickTask() {
+    const shuffled = [...allWords].sort(() => Math.random() - 0.5);
+    taskWords = shuffled.slice(0, Math.min(10, shuffled.length));
+  }
+
+  // ===== 学习阶段 =====
+  function renderLearn() {
+    document.getElementById('learnCount').textContent = taskWords.length;
+    document.getElementById('learnList').innerHTML = taskWords.map((w, i) => `
+      <div class="word-row" onclick="speak('${w.english.replace(/'/g, "\\'")}')">
+        <span class="word-idx">${i + 1}</span>
+        <span class="word-emoji-sm">${wordEmoji(w.english)}</span>
+        <span class="word-en">${w.english}</span>
+        <span class="word-pho">${w.phonetic || ''}</span>
+        <span class="word-cn">${w.chinese}</span>
+        <span class="word-speaker">🔊</span>
+      </div>`).join('');
+    showStage('learn');
+  }
+
+  // ===== 小测阶段（只要选择题） =====
+  function startQuiz() {
+    queue = taskWords.map(w => ({ word: w, tried: false }));
+    queue.sort(() => Math.random() - 0.5);
+    wrongSet = new Set();
+    total = queue.length;
+    showStage('quiz');
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    if (!queue.length) { finishQuiz(); return; }
+    const done = total - queue.length;
+    document.getElementById('quizProgress').textContent = `进度 ${done}/${total}`;
+    renderChoice(queue[0].word);
+  }
+
+  function renderChoice(word) {
+    const askChinese = Math.random() < 0.5;
+    const optField = askChinese ? 'chinese' : 'english';
+    const answer = askChinese ? word.chinese : word.english;
+    const pool = allWords.filter(w => w.id !== word.wordId);
+    const opts = [];
+    const used = new Set([answer]);
+    while (opts.length < 3 && pool.length) {
+      const c = pool[Math.floor(Math.random() * pool.length)][optField];
+      if (!used.has(c)) { used.add(c); opts.push(c); }
+    }
+    opts.push(answer);
+    opts.sort(() => Math.random() - 0.5);
+
+    let head;
+    if (askChinese) {
+      head = `<div style="font-size:34px;font-weight:800;color:var(--orange-deep)">${word.english}</div>
+              <div style="color:var(--ink-soft)">${word.phonetic || ''}</div>
+              <div style="font-size:15px;color:var(--ink-soft);margin-top:6px">选出正确的中文</div>`;
+      setTimeout(() => speak(word.english), 300);
+    } else {
+      head = `<div style="font-size:28px;font-weight:800">${word.chinese}</div>
+              <div style="font-size:15px;color:var(--ink-soft);margin-top:6px">选出正确的拼音</div>`;
+    }
+    document.getElementById('questionArea').innerHTML = head +
+      `<div class="option-list">` +
+      opts.map(o => `<button class="option-btn" onclick="checkAnswer(this,'${o.replace(/'/g, "\\'")}')">${o}</button>`).join('') +
+      `</div>`;
+    window._answer = answer;
+    window._word = word;
+  }
+
+  function checkAnswer(btn, picked) {
+    const ok = picked === window._answer;
+    [...document.querySelectorAll('.option-btn')].forEach(b => {
+      b.disabled = true;
+      if (b.textContent === window._answer) b.classList.add('right');
+    });
+    if (!ok) btn.classList.add('wrong');
+    settle(ok);
+  }
+
+  async function settle(ok) {
+    const item = queue.shift();
+    const w = item.word;
+    if (!item.tried) {
+      item.tried = true;
+      if (!ok) wrongSet.add(w.wordId);
+      submitAnswer(w.wordId, 'CHOICE', ok).catch(() => {});
+    }
+    if (ok) {
+      celebrate(0);
+      speak(w.english);
+    } else {
+      queue.push(item);
+    }
+    setTimeout(nextQuestion, ok ? 1100 : 1600);
+  }
+
+  // ===== 成绩单 =====
+  function finishQuiz() {
+    const wrongs = new Set(wrongSet);
+    const right = taskWords.length - wrongs.size;
+    document.getElementById('resultEmoji').textContent = wrongs.size === 0 ? '🏆' : '💪';
+    document.getElementById('resultTitle').textContent =
+      wrongs.size === 0 ? '全对！太厉害啦！' : `答对 ${right}/${taskWords.length}，继续加油！`;
+    document.getElementById('resultDetail').textContent = '每天坚持复习，进步看得见！';
+    document.getElementById('resultList').innerHTML = taskWords.map((w, i) => `
+      <div class="word-row" onclick="speak('${w.english.replace(/'/g, "\\'")}')">
+        <span class="word-idx">${wrongs.has(w.wordId) ? '✗' : '✓'}</span>
+        <span class="word-en" style="color:${wrongs.has(w.wordId) ? 'var(--red-deep)' : 'var(--green-deep)'}">${w.english}</span>
+        <span class="word-pho">${w.phonetic || ''}</span>
+        <span class="word-cn">${w.chinese}</span>
+        <span class="word-speaker">🔊</span>
+      </div>`).join('');
+    showStage('result');
+  }
+
+  document.getElementById('startQuiz').onclick = startQuiz;
+  document.getElementById('nextTaskBtn').onclick = () => { pickTask(); renderLearn(); };
+
+  // ===== 入口 =====
+  (async () => {
+    const p = new URLSearchParams(location.search);
+    const semester = p.get('semester') || '1';
+    const words = await api(`/api/words?grade=0&semester=${semester}`);
+    allWords = words;
+    setPinyinScope(allWords, { grade: '0', semester });
+    pickTask();
+    renderLearn();
+  })().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

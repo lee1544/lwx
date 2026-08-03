@@ -32,7 +32,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DailyTaskService {
 
-    private static final Long USER_ID = StudyService.DEFAULT_USER_ID;
     private static final int DAILY_COUNT = 10;
     /** 全对完成奖励星星 / 有错但完成奖励星星 */
     private static final int BONUS_PERFECT = 5;
@@ -45,11 +44,12 @@ public class DailyTaskService {
     private final UserProfileRepository userProfileRepository;
     private final WordProgressRepository wordProgressRepository;
     private final StudyService studyService;
+    private final CurrentUserService currentUserService;
 
     /** 取当前任务组（最新一组），一组都没有则生成第 1 组 */
     @Transactional
     public DailyTaskVO getCurrent() {
-        DailyTask task = dailyTaskRepository.findTopByUserIdOrderByIdDesc(USER_ID)
+        DailyTask task = dailyTaskRepository.findTopByUserIdOrderByIdDesc(currentUserService.currentUserId())
                 .orElseGet(() -> createTask(1));
         return toVO(task);
     }
@@ -57,7 +57,7 @@ public class DailyTaskService {
     /** 开启下一组：必须先完成当前组 */
     @Transactional
     public DailyTaskVO next() {
-        DailyTask latest = dailyTaskRepository.findTopByUserIdOrderByIdDesc(USER_ID).orElse(null);
+        DailyTask latest = dailyTaskRepository.findTopByUserIdOrderByIdDesc(currentUserService.currentUserId()).orElse(null);
         if (latest != null && !Boolean.TRUE.equals(latest.getCompleted())) {
             throw new BusinessException("先完成当前一组再开下一组哦");
         }
@@ -68,7 +68,7 @@ public class DailyTaskService {
     /** 完成当前任务组：记录答错词，发奖励星星 */
     @Transactional
     public Map<String, Object> complete(List<Long> wrongWordIds) {
-        DailyTask task = dailyTaskRepository.findTopByUserIdOrderByIdDesc(USER_ID)
+        DailyTask task = dailyTaskRepository.findTopByUserIdOrderByIdDesc(currentUserService.currentUserId())
                 .orElseThrow(() -> new BusinessException("任务不存在，请先领取"));
         if (Boolean.TRUE.equals(task.getCompleted())) {
             throw new BusinessException("这组任务已完成啦");
@@ -101,16 +101,16 @@ public class DailyTaskService {
 
     /** 最近 30 组任务历史（成绩单），新组在前 */
     public List<DailyTaskVO> history() {
-        return dailyTaskRepository.findTop30ByUserIdOrderByIdDesc(USER_ID)
+        return dailyTaskRepository.findTop30ByUserIdOrderByIdDesc(currentUserService.currentUserId())
                 .stream().map(this::toVO).collect(Collectors.toList());
     }
 
     private void markMastered(Long wordId) {
-        WordProgress progress = wordProgressRepository.findByWordIdAndUserId(wordId, USER_ID)
+        WordProgress progress = wordProgressRepository.findByWordIdAndUserId(wordId, currentUserService.currentUserId())
                 .orElseGet(() -> {
                     WordProgress p = new WordProgress();
                     p.setWordId(wordId);
-                    p.setUserId(USER_ID);
+                    p.setUserId(currentUserService.currentUserId());
                     return p;
                 });
         // 首次掌握时挂上复习排期（3 天后首考）；已掌握的词不重置排期
@@ -125,7 +125,7 @@ public class DailyTaskService {
 
     private DailyTask createTask(int taskNo) {
         // 已完成任务里出现过的词不再出，未完成任务的词会自然重新入选
-        Set<Long> used = dailyTaskRepository.findByUserIdAndCompletedTrue(USER_ID).stream()
+        Set<Long> used = dailyTaskRepository.findByUserIdAndCompletedTrue(currentUserService.currentUserId()).stream()
                 .flatMap(t -> parseIds(t.getWordIds()).stream())
                 .collect(Collectors.toSet());
 
@@ -142,7 +142,7 @@ public class DailyTaskService {
         }
 
         DailyTask task = new DailyTask();
-        task.setUserId(USER_ID);
+        task.setUserId(currentUserService.currentUserId());
         task.setTaskNo(taskNo);
         task.setTaskDate(LocalDate.now());
         task.setWordIds(joinIds(picked.stream().map(Word::getId).collect(Collectors.toList())));

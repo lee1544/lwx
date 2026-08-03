@@ -1,19 +1,32 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>李文馨背单词</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <div class="container">
-  <div class="header"><h1>🌟 李文馨背单词 🌟</h1></div>
+  <div class="header">
+    <h1>🌟 <span id="titleName">加载中</span>背单词 🌟</h1>
+    <div class="header-user">
+      <div class="avatar-wrap">
+        <div class="avatar" id="avatarBtn"><span id="avatarText">🙂</span></div>
+        <div class="avatar-menu" id="avatarMenu" style="display:none">
+          <div class="avatar-menu-item" onclick="openProfile()">👤 个人信息</div>
+          <div class="avatar-menu-item" id="menuAdmin" style="display:none" onclick="location.href='admin.html'">👨‍👩‍👧 家长管理</div>
+          <div class="avatar-menu-item" onclick="doLogout()">🚪 退出登录</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="switch-wrap">
     <div class="subject-switch">
       <a class="active en" href="index.html">📖 背单词</a>
       <a class="math" href="math.html">🔢 学数学</a>
+      <a class="prep" href="prep.html">🎒 幼小衔接</a>
     </div>
   </div>
 
@@ -106,19 +119,33 @@
   </div>
 </div>
 
-<script src="js/common.js"></script>
+<!-- 个人信息弹窗 -->
+<div class="modal-mask" id="profileModal" style="display:none" onclick="closeProfile()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><span>👤 个人信息</span><button class="modal-close" onclick="closeProfile()">✕</button></div>
+    <div class="profile-row"><span>昵称</span><b id="profileNick">-</b></div>
+    <div class="profile-row"><span>用户名</span><b id="profileUsername">-</b></div>
+    <div class="profile-row"><span>角色</span><b id="profileRole">-</b></div>
+  </div>
+</div>
+
+<script src="js/common.js?v=10"></script>
 <script>
   const gradeSel = document.getElementById('grade');
   const semesterSel = document.getElementById('semester');
   const unitSel = document.getElementById('unit');
   let allUnits = [];
 
+  function updateSemesterLabels() {
+    const opts = semesterSel.options;
+    opts[0].text = '上册';
+    opts[1].text = '下册';
+  }
+
   function refreshUnitOptions() {
     const g = +gradeSel.value, s = +semesterSel.value;
     const units = allUnits.filter(u => u.grade === g && u.semester === s);
-    // 新版教材（五上）为 Unit 结构，其他册仍为老版 Module
-    const label = (g === 5 && s === 1) ? 'Unit' : 'Module';
-    unitSel.innerHTML = units.map(u => `<option value="${u.unit}">${label} ${u.unit}</option>`).join('');
+    unitSel.innerHTML = units.map(u => `<option value="${u.unit}">${unitLabel(g, s, u.unit)}</option>`).join('');
     renderUnitProgress();
   }
 
@@ -130,8 +157,11 @@
       .filter(u => u.grade === g && u.semester === s)
       .map(u => {
         const pct = u.totalWords ? Math.round(u.masteredWords * 100 / u.totalWords) : 0;
+        const head = g === 0
+          ? unitLabel(g, s, u.unit)
+          : `${gradeName[u.grade]}${u.semester === 1 ? '上' : '下'} ${unitLabel(g, s, u.unit)}`;
         return `<div class="unit-row">
-          <span>${gradeName[u.grade]}${u.semester === 1 ? '上' : '下'} ${u.grade === 5 && u.semester === 1 ? 'U' : 'M'}${u.unit}</span>
+          <span>${head}</span>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <span>${u.masteredWords}/${u.totalWords}</span>
         </div>`;
@@ -157,17 +187,21 @@
 
   function restoreScope() {
     try {
-      const g = localStorage.getItem('scope_grade');
-      const s = localStorage.getItem('scope_semester');
-      if (g) gradeSel.value = g;
+      // URL 参数优先，其次恢复上次选择
+      const p = new URLSearchParams(location.search);
+      const g = p.get('grade') || localStorage.getItem('scope_grade');
+      const s = p.get('semester') || localStorage.getItem('scope_semester');
+      // 只恢复下拉框里存在的值（防止 prep.html 存的 grade=0 污染）
+      if (g && gradeSel.querySelector(`option[value="${g}"]`)) gradeSel.value = g;
       if (s) semesterSel.value = s;
     } catch (_) {}
   }
 
-  gradeSel.onchange = semesterSel.onchange = () => { refreshUnitOptions(); saveScope(); };
+  gradeSel.onchange = semesterSel.onchange = () => { updateSemesterLabels(); refreshUnitOptions(); saveScope(); };
   unitSel.onchange = saveScope;
 
   restoreScope();
+  updateSemesterLabels();
 
   (async () => {
     const d = await api('/api/dashboard');
@@ -177,9 +211,10 @@
     document.getElementById('accuracy').textContent = d.todayAccuracy + '%';
     allUnits = d.unitProgress;
     refreshUnitOptions();
-    // 恢复单元选择（allUnits 就绪后）
+    // 恢复单元选择（allUnits 就绪后，URL 参数优先）
     try {
-      const u = localStorage.getItem('scope_unit');
+      const p = new URLSearchParams(location.search);
+      const u = p.get('unit') || localStorage.getItem('scope_unit');
       if (u) unitSel.value = u;
     } catch (_) {}
   })().catch(e => showToast(e.message, false));

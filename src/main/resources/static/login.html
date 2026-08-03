@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - 儿童学习乐园</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+  <div class="container auth-wrap">
+    <div class="header"><h1>📚 儿童学习乐园</h1></div>
+    <div class="login-card">
+      <div class="login-emoji">🎈</div>
+      <h2 class="login-title">欢迎回来</h2>
+      <input id="username" class="login-input" placeholder="用户名" autocomplete="username">
+      <input id="password" type="password" class="login-input" placeholder="密码" autocomplete="current-password">
+      <button class="login-btn" onclick="doLogin()">登 录</button>
+      <div class="login-msg" id="loginMsg"></div>
+    </div>
+  </div>
+  <script src="js/common.js?v=10"></script>
+  <script>
+    function doLogin() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('loginMsg');
+      if (!username || !password) {
+        msg.textContent = '请输入用户名和密码';
+        return;
+      }
+      msg.textContent = '登录中…';
+      apiLogin(username, password)
+        .then(() => { location.href = 'index.html'; })
+        .catch(e => { msg.textContent = e.message; });
+    }
+    document.getElementById('password').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+    document.getElementById('username').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('password').focus();
+    });
+    document.getElementById('username').focus();
+  </script>
+</body>
+</html>

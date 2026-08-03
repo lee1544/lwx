@@ -1,14 +1,22 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>图记单词</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <title>看图识字</title>
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <div class="container">
-  <div class="header"><h1>🖼️ 图记单词</h1></div>
+  <div class="header"><h1>🖼️ 看图识字</h1></div>
+  <div class="panel" id="scopeBar" style="display:none">
+    <div class="scope-bar">
+      <label class="scope-item">
+        <span class="scope-label">📌 单元</span>
+        <select id="unitSel"></select>
+      </label>
+    </div>
+  </div>
   <div class="panel center" id="panel">
     <div id="counter" class="counter-chip"></div>
 
@@ -31,45 +39,95 @@
       </button>
     </div>
 
-    <div class="thumb-bar" id="thumbBar"></div>
-
-    <div class="mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
+    <div class="mt16" id="backWrap"></div>
   </div>
 </div>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=10"></script>
 <script src="js/word-emoji.js"></script>
 <script src="js/word-images.js"></script>
+<script src="js/prep-images.js?v=3"></script>
 <script>
   const p = getScopeParams();
+  const isPrep = p.grade != null && +p.grade === 0;
+  const isEnglish = isPrep && +p.semester === 2;
+  document.getElementById('backWrap').innerHTML = isPrep
+    ? '<a class="btn" href="prep.html">🎒 回幼小衔接</a>'
+    : '<a class="btn" href="index.html">🏠 回首页</a>';
   let words = [], idx = 0;
-  const thumbBar = document.getElementById('thumbBar');
+  let currentGrade = p.grade != null ? +p.grade : 0;
+  let currentSemester = +p.semester || 1;
+  let currentUnit = +p.unit || 1;
 
-  // 生成一个词的视觉：优先专属插画，缺失时退回 emoji
-  function visualHtml(english, cls) {
+  if (isPrep) {
+    document.getElementById('scopeBar').style.display = '';
+    const unitSel = document.getElementById('unitSel');
+    const units = PREP_UNITS['0-' + currentSemester] || {};
+    unitSel.innerHTML = Object.entries(units).map(([u, name]) =>
+      `<option value="${u}"${+u === currentUnit ? ' selected' : ''}>${name}</option>`
+    ).join('');
+    unitSel.onchange = () => { currentUnit = +unitSel.value; loadWords(); };
+  }
+
+  // 转义，避免示例字/拼音注入 HTML
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function visualHtml(w, cls) {
+    const english = String(w.english || '');
     const img = wordImage(english);
     if (img) {
-      const fb = wordEmoji(english).replace(/'/g, "\\'");
+      const fb = (wordEmoji(english) || '').replace(/'/g, "\\'");
       return `<img class="${cls}" src="${img}" alt="" onerror="this.parentNode.innerHTML='${fb}'">`;
     }
-    return wordEmoji(english);
+    const isPrep = +w.grade === 0 && +w.semester === 1;
+    if (isPrep) {
+      const key = english.trim().toLowerCase();
+      if (+w.unit === 5 || (+w.unit >= 7 && +w.unit <= 9)) {
+        const imgPath = prepImagePath(w.chinese);
+        if (imgPath) {
+          return `<img class="${cls}" src="${imgPath}" alt="">`;
+        }
+      }
+      const cat = pinyinCategory(key);
+      if (cat) {
+        const fs = ({ 1: 110, 2: 96, 3: 78, 4: 58 })[key.length] || 52;
+        return `<div class="pinyin-big cat-${cat}" style="font-size:${fs}px">${esc(key)}</div>`;
+      }
+      return `<div class="pinyin-big cat-pin"><span class="pb-letters">${esc(w.phonetic || english)}</span><span class="pb-char">${esc(w.chinese)}</span></div>`;
+    }
+    // 颜色词用 CSS 圆块
+    const COLOR_MAP = { red:'#ff4444', yellow:'#ffcc00', blue:'#4488ff', green:'#44bb44', orange:'#ff8800', black:'#333333', white:'#f0f0f0', pink:'#ff69b4' };
+    const colorKey = english.trim().toLowerCase();
+    if (COLOR_MAP[colorKey]) {
+      return `<div class="color-circle" style="background:${COLOR_MAP[colorKey]}"></div>`;
+    }
+    return wordEmoji(english) || '';
+  }
+
+  function speakWord(c) {
+    if (!isPrep) {
+      const text = c.english.length === 1 ? c.english.toUpperCase() : c.english;
+      playEn(text);
+    } else if (isEnglish) {
+      const text = c.english.length === 1 ? c.english.toUpperCase() : c.english;
+      playEn(text);
+    } else if (+c.unit >= 1 && +c.unit <= 4 && PINYIN_AUDIO[c.english]) {
+      speak(c.english);
+    } else {
+      speak(c.chinese, true);
+    }
   }
 
   function render() {
     const c = words[idx];
     document.getElementById('counter').textContent = `${idx + 1} / ${words.length}`;
-    document.getElementById('visual').innerHTML = visualHtml(c.english, 'card-img');
+    document.getElementById('visual').innerHTML = visualHtml(c, 'card-img');
     document.getElementById('english').textContent = c.english;
     document.getElementById('phonetic').textContent = c.phonetic || '';
     document.getElementById('chinese').textContent = c.chinese;
 
-    // 缩略图高亮 + 滚动到可见
-    thumbBar.querySelectorAll('.thumb').forEach((el, i) => {
-      el.classList.toggle('active', i === idx);
-    });
-    const active = thumbBar.children[idx];
-    if (active) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-
-    speak(c.english);
+    speakWord(c);
   }
 
   function go(n) {
@@ -77,18 +135,9 @@
     render();
   }
 
-  function buildThumbs() {
-    thumbBar.innerHTML = words.map((w, i) =>
-      `<button class="thumb" data-i="${i}">${visualHtml(w.english, 'thumb-pic')}</button>`
-    ).join('');
-    thumbBar.querySelectorAll('.thumb').forEach(el => {
-      el.onclick = () => go(+el.dataset.i);
-    });
-  }
-
   document.getElementById('prevBtn').onclick = () => go(idx - 1);
   document.getElementById('nextBtn').onclick = () => go(idx + 1);
-  document.getElementById('speakBtn').onclick = () => speak(words[idx].english);
+  document.getElementById('speakBtn').onclick = () => speakWord(words[idx]);
   // 键盘左右键切换，方便电脑上翻看
   document.addEventListener('keydown', e => {
     if (!words.length) return;
@@ -96,11 +145,16 @@
     if (e.key === 'ArrowRight') go(idx + 1);
   });
 
-  (async () => {
-    words = await api(`/api/words?grade=${p.grade}&semester=${p.semester}&unit=${p.unit}`);
-    if (!words.length) { showToast('这个单元还没有单词', false); return; }
-    buildThumbs();
+  async function loadWords() {
+    words = await api(`/api/words?grade=${currentGrade}&semester=${currentSemester}&unit=${currentUnit}`);
+    if (!words.length) { showToast('这个单元还没有内容', false); return; }
+    setPinyinScope(words, { grade: currentGrade, semester: currentSemester });
+    idx = 0;
     render();
+  }
+
+  (async () => {
+    await loadWords();
   })().catch(e => showToast(e.message, false));
 </script>
 </body>

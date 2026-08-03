@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MathChallengeService {
 
-    private static final Long USER_ID = StudyService.DEFAULT_USER_ID;
     private static final int CHALLENGE_LEVEL = 2;
     /** 全对奖励 / 有错但完成奖励 */
     private static final int BONUS_PERFECT = 5;
@@ -47,11 +46,12 @@ public class MathChallengeService {
     private final MathProblemGenerator generator;
     private final MathDailyTaskRepository repository;
     private final StudyService studyService;
+    private final CurrentUserService currentUserService;
 
     /** 取当前闯关组（最新一组），一组都没有则生成第 1 组 */
     @Transactional
     public MathChallengeVO getCurrent() {
-        MathDailyTask task = repository.findTopByUserIdOrderByIdDesc(USER_ID)
+        MathDailyTask task = repository.findTopByUserIdOrderByIdDesc(currentUserService.currentUserId())
                 .orElseGet(() -> createTask(1));
         return toVO(task);
     }
@@ -59,7 +59,7 @@ public class MathChallengeService {
     /** 开启下一组：必须先完成当前组 */
     @Transactional
     public MathChallengeVO next() {
-        MathDailyTask latest = repository.findTopByUserIdOrderByIdDesc(USER_ID).orElse(null);
+        MathDailyTask latest = repository.findTopByUserIdOrderByIdDesc(currentUserService.currentUserId()).orElse(null);
         if (latest != null && !Boolean.TRUE.equals(latest.getCompleted())) {
             throw new BusinessException("先闯过当前一关再开下一关哦");
         }
@@ -70,7 +70,7 @@ public class MathChallengeService {
     /** 完成当前闯关组：记录答错题下标，发过关奖励星星 */
     @Transactional
     public Map<String, Object> complete(List<Integer> wrongIndexes) {
-        MathDailyTask task = repository.findTopByUserIdOrderByIdDesc(USER_ID)
+        MathDailyTask task = repository.findTopByUserIdOrderByIdDesc(currentUserService.currentUserId())
                 .orElseThrow(() -> new BusinessException("闯关还没开始哦"));
         if (Boolean.TRUE.equals(task.getCompleted())) {
             throw new BusinessException("这一关已经闯过啦");
@@ -98,7 +98,7 @@ public class MathChallengeService {
 
     /** 最近 30 组闯关历史，新组在前 */
     public List<MathChallengeVO> history() {
-        return repository.findTop30ByUserIdOrderByIdDesc(USER_ID)
+        return repository.findTop30ByUserIdOrderByIdDesc(currentUserService.currentUserId())
                 .stream().map(this::toVO).collect(Collectors.toList());
     }
 
@@ -119,7 +119,7 @@ public class MathChallengeService {
         }
 
         MathDailyTask task = new MathDailyTask();
-        task.setUserId(USER_ID);
+        task.setUserId(currentUserService.currentUserId());
         task.setTaskNo(taskNo);
         task.setTaskDate(LocalDate.now());
         task.setProblems(sb.toString());

@@ -36,7 +36,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MathService {
 
-    public static final Long DEFAULT_USER_ID = 1L;
     private static final int WRONG_RESOLVE_STREAK = 3;
     private static final int MAX_COUNT = 30;
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
@@ -46,10 +45,11 @@ public class MathService {
     private final MathAnswerLogRepository answerLogRepository;
     private final MathWrongProblemRepository wrongRepository;
     private final StudyService studyService;
+    private final CurrentUserService currentUserService;
 
     /** 生成一批题目 */
     public List<MathProblemVO> generate(MathProblemType type, int level, int count) {
-        int lv = Math.min(3, Math.max(1, level));
+        int lv = Math.min(3, Math.max(0, level));
         int n = Math.min(MAX_COUNT, Math.max(1, count));
         List<MathProblemVO> list = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
@@ -60,7 +60,7 @@ public class MathService {
 
     /** 从错题本取题重练 */
     public List<MathProblemVO> wrongProblems() {
-        List<MathWrongProblem> wrongs = wrongRepository.findByUserIdAndResolvedFalse(DEFAULT_USER_ID);
+        List<MathWrongProblem> wrongs = wrongRepository.findByUserIdAndResolvedFalse(currentUserService.currentUserId());
         List<MathProblemVO> list = new ArrayList<>(wrongs.size());
         for (MathWrongProblem w : wrongs) {
             MathProblemVO vo = new MathProblemVO();
@@ -80,7 +80,7 @@ public class MathService {
 
         // 1. 答题流水
         MathAnswerLog log = new MathAnswerLog();
-        log.setUserId(DEFAULT_USER_ID);
+        log.setUserId(currentUserService.currentUserId());
         log.setProblem(request.getProblem());
         log.setAnswer(request.getAnswer());
         log.setUserAnswer(request.getUserAnswer());
@@ -94,10 +94,10 @@ public class MathService {
         boolean wrongResolved = false;
         if (!correct) {
             MathWrongProblem wrong = wrongRepository
-                    .findByProblemAndUserId(request.getProblem(), DEFAULT_USER_ID)
+                    .findByProblemAndUserId(request.getProblem(), currentUserService.currentUserId())
                     .orElseGet(() -> {
                         MathWrongProblem w = new MathWrongProblem();
-                        w.setUserId(DEFAULT_USER_ID);
+                        w.setUserId(currentUserService.currentUserId());
                         w.setProblem(request.getProblem());
                         return w;
                     });
@@ -112,7 +112,7 @@ public class MathService {
             wrongRepository.save(wrong);
         } else {
             MathWrongProblem wrong = wrongRepository
-                    .findByProblemAndUserId(request.getProblem(), DEFAULT_USER_ID)
+                    .findByProblemAndUserId(request.getProblem(), currentUserService.currentUserId())
                     .orElse(null);
             if (wrong != null && !wrong.getResolved()) {
                 wrong.setStreakCorrect(wrong.getStreakCorrect() + 1);
@@ -149,22 +149,22 @@ public class MathService {
 
         LocalDateTime dayStart = LocalDate.now().atStartOfDay();
         List<MathAnswerLog> today = answerLogRepository
-                .findByUserIdAndAnsweredAtBetween(DEFAULT_USER_ID, dayStart, dayStart.plusDays(1));
+                .findByUserIdAndAnsweredAtBetween(currentUserService.currentUserId(), dayStart, dayStart.plusDays(1));
         vo.setTodayCount(today.size());
         long todayCorrect = today.stream().filter(MathAnswerLog::getCorrect).count();
         vo.setTodayAccuracy(today.isEmpty() ? 0 : (int) (todayCorrect * 100 / today.size()));
 
-        long total = answerLogRepository.countByUserId(DEFAULT_USER_ID);
-        long totalCorrect = answerLogRepository.countByUserIdAndCorrectTrue(DEFAULT_USER_ID);
+        long total = answerLogRepository.countByUserId(currentUserService.currentUserId());
+        long totalCorrect = answerLogRepository.countByUserIdAndCorrectTrue(currentUserService.currentUserId());
         vo.setTotalAccuracy(total == 0 ? 0 : (int) (totalCorrect * 100 / total));
 
-        vo.setWrongCount(wrongRepository.findByUserIdAndResolvedFalse(DEFAULT_USER_ID).size());
+        vo.setWrongCount(wrongRepository.findByUserIdAndResolvedFalse(currentUserService.currentUserId()).size());
         return vo;
     }
 
     /** 数学连续打卡天数：按数学答题记录从最近活动日往前数连续天数，与英语独立计算 */
     private int calcStreak() {
-        Set<LocalDate> days = answerLogRepository.findAnsweredTimesByUserId(DEFAULT_USER_ID).stream()
+        Set<LocalDate> days = answerLogRepository.findAnsweredTimesByUserId(currentUserService.currentUserId()).stream()
                 .filter(Objects::nonNull)
                 .map(LocalDateTime::toLocalDate)
                 .collect(Collectors.toSet());
@@ -187,7 +187,7 @@ public class MathService {
         CheckinHistoryVO vo = new CheckinHistoryVO();
         vo.setStreakDays(calcStreak());
 
-        Map<LocalDate, Long> counts = answerLogRepository.findAnsweredTimesByUserId(DEFAULT_USER_ID).stream()
+        Map<LocalDate, Long> counts = answerLogRepository.findAnsweredTimesByUserId(currentUserService.currentUserId()).stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.groupingBy(LocalDateTime::toLocalDate, LinkedHashMap::new, Collectors.counting()));
         vo.setTotalCheckinDays(counts.size());
@@ -211,7 +211,7 @@ public class MathService {
         MathTodayVO vo = new MathTodayVO();
         LocalDateTime dayStart = LocalDate.now().atStartOfDay();
         List<MathAnswerLog> today = answerLogRepository
-                .findByUserIdAndAnsweredAtBetween(DEFAULT_USER_ID, dayStart, dayStart.plusDays(1));
+                .findByUserIdAndAnsweredAtBetween(currentUserService.currentUserId(), dayStart, dayStart.plusDays(1));
         vo.setTodayTotal(today.size());
 
         List<MathTodayVO.ProblemItem> problems = today.stream()
@@ -233,12 +233,12 @@ public class MathService {
     }
 
     public List<MathWrongVO> wrongBook() {
-        return toWrongVO(wrongRepository.findByUserIdAndResolvedFalse(DEFAULT_USER_ID));
+        return toWrongVO(wrongRepository.findByUserIdAndResolvedFalse(currentUserService.currentUserId()));
     }
 
     /** 已消灭的历史错题，按消灭时间倒序 */
     public List<MathWrongVO> wrongBookResolved() {
-        List<MathWrongVO> list = toWrongVO(wrongRepository.findByUserIdAndResolvedTrue(DEFAULT_USER_ID));
+        List<MathWrongVO> list = toWrongVO(wrongRepository.findByUserIdAndResolvedTrue(currentUserService.currentUserId()));
         list.sort((a, b) -> String.valueOf(b.getResolvedAt()).compareTo(String.valueOf(a.getResolvedAt())));
         return list;
     }
@@ -265,15 +265,15 @@ public class MathService {
         MathAccuracyDetailVO vo = new MathAccuracyDetailVO();
         LocalDateTime dayStart = LocalDate.now().atStartOfDay();
         List<MathAnswerLog> todayLogs = answerLogRepository
-                .findByUserIdAndAnsweredAtBetween(DEFAULT_USER_ID, dayStart, dayStart.plusDays(1));
+                .findByUserIdAndAnsweredAtBetween(currentUserService.currentUserId(), dayStart, dayStart.plusDays(1));
         long todayCorrect = todayLogs.stream().filter(MathAnswerLog::getCorrect).count();
         vo.setTodayTotal(todayLogs.size());
         vo.setTodayCorrect((int) todayCorrect);
         vo.setTodayWrong(todayLogs.size() - (int) todayCorrect);
         vo.setTodayAccuracy(todayLogs.isEmpty() ? 0 : (int) (todayCorrect * 100 / todayLogs.size()));
 
-        long total = answerLogRepository.countByUserId(DEFAULT_USER_ID);
-        long totalCorrect = answerLogRepository.countByUserIdAndCorrectTrue(DEFAULT_USER_ID);
+        long total = answerLogRepository.countByUserId(currentUserService.currentUserId());
+        long totalCorrect = answerLogRepository.countByUserIdAndCorrectTrue(currentUserService.currentUserId());
         vo.setTotalTotal((int) total);
         vo.setTotalCorrect((int) totalCorrect);
         vo.setTotalWrong((int) (total - totalCorrect));
@@ -312,7 +312,7 @@ public class MathService {
     /** 错题本未消灭的题 */
     private List<MathAccuracyDetailVO.WrongItem> bookWrongs() {
         List<MathAccuracyDetailVO.WrongItem> items = new ArrayList<>();
-        for (MathWrongProblem w : wrongRepository.findByUserIdAndResolvedFalse(DEFAULT_USER_ID)) {
+        for (MathWrongProblem w : wrongRepository.findByUserIdAndResolvedFalse(currentUserService.currentUserId())) {
             MathAccuracyDetailVO.WrongItem item = new MathAccuracyDetailVO.WrongItem();
             item.setProblem(w.getProblem());
             item.setAnswer(w.getAnswer());
@@ -333,8 +333,8 @@ public class MathService {
             MathReportVO.TypeStat stat = new MathReportVO.TypeStat();
             stat.setType(type.name());
             stat.setTypeName(typeName(type));
-            long total = answerLogRepository.countByUserIdAndType(DEFAULT_USER_ID, type);
-            long correct = answerLogRepository.countByUserIdAndTypeAndCorrectTrue(DEFAULT_USER_ID, type);
+            long total = answerLogRepository.countByUserIdAndType(currentUserService.currentUserId(), type);
+            long correct = answerLogRepository.countByUserIdAndTypeAndCorrectTrue(currentUserService.currentUserId(), type);
             stat.setTotal(total);
             stat.setCorrect(correct);
             stat.setAccuracy(total == 0 ? 0 : (int) (correct * 100 / total));
@@ -343,7 +343,7 @@ public class MathService {
         vo.setByType(byType);
 
         List<MathReportVO.TopWrong> topWrong = new ArrayList<>();
-        for (MathWrongProblem w : wrongRepository.findTop10ByUserIdOrderByWrongCountDesc(DEFAULT_USER_ID)) {
+        for (MathWrongProblem w : wrongRepository.findTop10ByUserIdOrderByWrongCountDesc(currentUserService.currentUserId())) {
             MathReportVO.TopWrong item = new MathReportVO.TopWrong();
             item.setProblem(w.getProblem());
             item.setAnswer(w.getAnswer());

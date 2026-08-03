@@ -44,6 +44,7 @@ public class DashboardService {
     private final AnswerRecordRepository answerRecordRepository;
     private final WrongBookRepository wrongBookRepository;
     private final StudyService studyService;
+    private final CurrentUserService currentUserService;
 
     public DashboardVO getDashboard() {
         UserProfile profile = studyService.getOrCreateProfile();
@@ -54,18 +55,18 @@ public class DashboardService {
         // 今日统计
         LocalDateTime dayStart = LocalDate.now().atStartOfDay();
         List<AnswerRecord> todayRecords = answerRecordRepository
-                .findByUserIdAndAnsweredAtBetween(StudyService.DEFAULT_USER_ID, dayStart, dayStart.plusDays(1));
+                .findByUserIdAndAnsweredAtBetween(currentUserService.currentUserId(), dayStart, dayStart.plusDays(1));
         // 今日已学：只统计今天新学的词（今天之前从未答过的），复习/重考已学过的词不计入
         Set<Long> studiedToday = todayRecords.stream().map(AnswerRecord::getWordId).collect(Collectors.toSet());
         Set<Long> studiedBefore = new HashSet<>(answerRecordRepository
-                .findDistinctWordIdByUserIdAndAnsweredAtBefore(StudyService.DEFAULT_USER_ID, dayStart));
+                .findDistinctWordIdByUserIdAndAnsweredAtBefore(currentUserService.currentUserId(), dayStart));
         long newToday = studiedToday.stream().filter(id -> !studiedBefore.contains(id)).count();
         vo.setTodayWords(newToday);
         long correct = todayRecords.stream().filter(AnswerRecord::getCorrect).count();
         vo.setTodayAccuracy(todayRecords.isEmpty() ? 0 : (int) (correct * 100 / todayRecords.size()));
 
         // 单元进度
-        Set<Long> masteredIds = progressRepository.findByUserId(StudyService.DEFAULT_USER_ID).stream()
+        Set<Long> masteredIds = progressRepository.findByUserId(currentUserService.currentUserId()).stream()
                 .filter(p -> p.getStatus() == ProgressStatus.MASTERED)
                 .map(WordProgress::getWordId).collect(Collectors.toSet());
         Map<String, UnitProgressVO> unitMap = new LinkedHashMap<>();
@@ -95,15 +96,15 @@ public class DashboardService {
         AccuracyDetailVO vo = new AccuracyDetailVO();
         LocalDateTime dayStart = LocalDate.now().atStartOfDay();
         List<AnswerRecord> todayRecords = answerRecordRepository
-                .findByUserIdAndAnsweredAtBetween(StudyService.DEFAULT_USER_ID, dayStart, dayStart.plusDays(1));
+                .findByUserIdAndAnsweredAtBetween(currentUserService.currentUserId(), dayStart, dayStart.plusDays(1));
         long todayCorrect = todayRecords.stream().filter(AnswerRecord::getCorrect).count();
         vo.setTodayTotal(todayRecords.size());
         vo.setTodayCorrect((int) todayCorrect);
         vo.setTodayWrong(todayRecords.size() - (int) todayCorrect);
         vo.setTodayAccuracy(todayRecords.isEmpty() ? 0 : (int) (todayCorrect * 100 / todayRecords.size()));
 
-        long total = answerRecordRepository.countByUserId(StudyService.DEFAULT_USER_ID);
-        long totalCorrect = answerRecordRepository.countByUserIdAndCorrectTrue(StudyService.DEFAULT_USER_ID);
+        long total = answerRecordRepository.countByUserId(currentUserService.currentUserId());
+        long totalCorrect = answerRecordRepository.countByUserIdAndCorrectTrue(currentUserService.currentUserId());
         vo.setTotalTotal((int) total);
         vo.setTotalCorrect((int) totalCorrect);
         vo.setTotalWrong((int) (total - totalCorrect));
@@ -123,7 +124,7 @@ public class DashboardService {
         vo.setStreakDays(profile.getStreakDays() == null ? 0 : profile.getStreakDays());
 
         Map<LocalDate, Long> counts = answerRecordRepository
-                .findAnsweredTimesByUserId(StudyService.DEFAULT_USER_ID).stream()
+                .findAnsweredTimesByUserId(currentUserService.currentUserId()).stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.groupingBy(LocalDateTime::toLocalDate, LinkedHashMap::new, Collectors.counting()));
         vo.setTotalCheckinDays(counts.size());
@@ -147,13 +148,13 @@ public class DashboardService {
         TodayWordsVO vo = new TodayWordsVO();
         LocalDateTime dayStart = LocalDate.now().atStartOfDay();
         List<AnswerRecord> todayRecords = answerRecordRepository
-                .findByUserIdAndAnsweredAtBetween(StudyService.DEFAULT_USER_ID, dayStart, dayStart.plusDays(1));
+                .findByUserIdAndAnsweredAtBetween(currentUserService.currentUserId(), dayStart, dayStart.plusDays(1));
         Set<Long> studiedBefore = new HashSet<>(answerRecordRepository
-                .findDistinctWordIdByUserIdAndAnsweredAtBefore(StudyService.DEFAULT_USER_ID, dayStart));
+                .findDistinctWordIdByUserIdAndAnsweredAtBefore(currentUserService.currentUserId(), dayStart));
 
         Map<Long, Word> wordMap = wordRepository.findAll().stream()
                 .collect(Collectors.toMap(Word::getId, Function.identity()));
-        Map<Long, ProgressStatus> statusMap = progressRepository.findByUserId(StudyService.DEFAULT_USER_ID).stream()
+        Map<Long, ProgressStatus> statusMap = progressRepository.findByUserId(currentUserService.currentUserId()).stream()
                 .collect(Collectors.toMap(WordProgress::getWordId, WordProgress::getStatus, (a, b) -> a));
 
         vo.setWords(buildTodayItems(todayRecords, r -> !studiedBefore.contains(r.getWordId()), wordMap, statusMap));
@@ -225,7 +226,7 @@ public class DashboardService {
     /** 错词本未消灭的词 */
     private List<AccuracyDetailVO.WrongItem> bookWrongs(Map<Long, Word> wordMap) {
         List<AccuracyDetailVO.WrongItem> items = new ArrayList<>();
-        for (WrongBook wb : wrongBookRepository.findByUserIdAndResolvedFalse(StudyService.DEFAULT_USER_ID)) {
+        for (WrongBook wb : wrongBookRepository.findByUserIdAndResolvedFalse(currentUserService.currentUserId())) {
             Word w = wordMap.get(wb.getWordId());
             if (w == null) {
                 continue;

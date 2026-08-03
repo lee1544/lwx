@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>答题挑战</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <div class="container">
@@ -18,7 +18,7 @@
     <div class="mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
   </div>
 </div>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=10"></script>
 <script>
   const p = getScopeParams();
   const isListening = p.mode === 'listening';
@@ -74,6 +74,7 @@
     url += p.scope === 'wrongbook' ? '&scope=wrongbook'
         : `&grade=${p.grade}&semester=${p.semester}&unit=${p.unit}`;
     questions = await api(url);
+    setPinyinScope(questions, { grade: p.grade, semester: p.semester });
     render();
   })().catch(e => showToast(e.message, false));
 </script>

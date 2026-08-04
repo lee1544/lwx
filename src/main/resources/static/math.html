@@ -35,6 +35,7 @@
     <div class="item clickable" id="streakItem"><div class="hint-corner">ⓘ</div><div class="num" id="streak">-</div>🔥 连续打卡</div>
     <div class="item clickable" id="todayItem"><div class="hint-corner">ⓘ</div><div class="num" id="today">-</div>✏️ 今日已做</div>
     <div class="item clickable" id="accItem"><div class="hint-corner">ⓘ</div><div class="num" id="accuracy">-</div>🎯 今日正确</div>
+    <div class="item"><div class="num" id="studyTime">-</div>⏱ 今日时长</div>
   </div>
 
   <a class="daily-banner mode-math-banner" href="math-challenge.html" id="challengeBanner">
@@ -115,7 +116,7 @@
     <div class="profile-row"><span>角色</span><b id="profileRole">-</b></div>
   </div>
 </div>
-<script src="js/common.js?v=10"></script>
+<script src="js/common.js?v=13"></script>
 <script>
   let type = 'DECIMAL', level = 2;
 
@@ -143,6 +144,8 @@
     document.getElementById('totalAcc').textContent = s.totalAccuracy + '%';
     document.getElementById('totalFill').style.width = s.totalAccuracy + '%';
     document.getElementById('wrongSub').textContent = s.wrongCount > 0 ? `待消灭 ${s.wrongCount}` : '全清空';
+    const dur = await api('/api/dashboard/study-duration');
+    document.getElementById('studyTime').textContent = fmtDuration(dur.todayMathSeconds);
   })().catch(e => showToast(e.message, false));
 
   // 闯关状态

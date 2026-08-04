@@ -337,3 +337,64 @@ function closeProfile() {
   const m = document.getElementById('profileModal');
   if (m) m.style.display = 'none';
 }
+
+// 秒 → "x分" 或 "x分y秒"（<1分显示秒）
+function fmtDuration(s) {
+  if (!s) return '0分';
+  const m = Math.floor(s / 60), sec = s % 60;
+  return m > 0 ? (sec ? `${m}分${sec}秒` : `${m}分`) : `${sec}秒`;
+}
+
+// ===== 学习时长统计 =====
+// 只在「页面可见且获得焦点」时累计活跃秒数，每 30 秒 POST 上报一次，
+// 切后台/关页前把剩余秒数也发出去，保证数据不丢。
+(function () {
+  const path = location.pathname.toLowerCase();
+  if (path.endsWith('/login.html')) return;
+  // 分类：数学页面记 math，其余学习页记 word
+  const category = /math/.test(path) ? 'math' : 'word';
+  const INTERVAL = 30000;     // 上报周期
+  const TICK = 1000;          // 累计刻度
+  let elapsed = 0;            // 本轮已累计秒数（待上报）
+  let active = false;         // 当前是否在计时
+  let timer = null;
+
+  function syncActive() {
+    const nowActive = document.visibilityState === 'visible' && document.hasFocus();
+    if (nowActive === active) return;
+    active = nowActive;
+    if (active && !timer) {
+      timer = setInterval(() => {
+        elapsed++;
+        if (elapsed >= INTERVAL / 1000) flush();
+      }, TICK);
+    } else if (!active && timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function flush() {
+    if (elapsed <= 0) return;
+    const secs = elapsed;
+    elapsed = 0;
+    const body = JSON.stringify({ seconds: secs, category });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon('/api/dashboard/study-duration',
+        new Blob([body], { type: 'application/json' }));
+    } else {
+      fetch('/api/dashboard/study-duration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    }
+  }
+
+  syncActive();
+  document.addEventListener('visibilitychange', syncActive);
+  window.addEventListener('focus', syncActive);
+  window.addEventListener('blur', syncActive);
+  window.addEventListener('beforeunload', flush);
+})();

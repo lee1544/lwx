@@ -10,6 +10,8 @@ import java.util.List;
 
 public interface AnswerRecordRepository extends JpaRepository<AnswerRecord, Long> {
     List<AnswerRecord> findByUserIdAndAnsweredAtBetween(Long userId, LocalDateTime start, LocalDateTime end);
+    /** 该用户全部答题记录（按时间倒序） */
+    List<AnswerRecord> findByUserIdOrderByAnsweredAtDesc(Long userId);
     long countByUserId(Long userId);
     long countByUserIdAndCorrectTrue(Long userId);
     /** 某个时间点之前已答过的词 id（去重），用于判定"新学" */

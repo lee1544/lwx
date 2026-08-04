@@ -3,6 +3,7 @@ package com.example.lwx.service;
 import com.example.lwx.dto.AccuracyDetailVO;
 import com.example.lwx.dto.CheckinHistoryVO;
 import com.example.lwx.dto.DashboardVO;
+import com.example.lwx.dto.StudyDurationVO;
 import com.example.lwx.dto.TodayWordsVO;
 import com.example.lwx.dto.UnitProgressVO;
 import com.example.lwx.entity.AnswerRecord;
@@ -24,6 +25,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,6 +46,7 @@ public class DashboardService {
     private final AnswerRecordRepository answerRecordRepository;
     private final WrongBookRepository wrongBookRepository;
     private final StudyService studyService;
+    private final StudyDurationService studyDurationService;
     private final CurrentUserService currentUserService;
 
     public DashboardVO getDashboard() {
@@ -51,6 +54,10 @@ public class DashboardService {
         DashboardVO vo = new DashboardVO();
         vo.setTotalStars(profile.getTotalStars());
         vo.setStreakDays(profile.getStreakDays());
+        StudyDurationVO duration = studyDurationService.getDuration();
+        vo.setTodayWordSeconds(duration.getTodayWordSeconds());
+        vo.setTodayMathSeconds(duration.getTodayMathSeconds());
+        vo.setTodayStudySeconds(duration.getTodaySeconds());
 
         // 今日统计
         LocalDateTime dayStart = LocalDate.now().atStartOfDay();
@@ -69,6 +76,13 @@ public class DashboardService {
         Set<Long> masteredIds = progressRepository.findByUserId(currentUserService.currentUserId()).stream()
                 .filter(p -> p.getStatus() == ProgressStatus.MASTERED)
                 .map(WordProgress::getWordId).collect(Collectors.toSet());
+        // 全部答题记录按词聚合（wordId -> {答对, 总答}），用于单元正确率
+        Map<Long, long[]> accByWord = new HashMap<>();
+        for (AnswerRecord r : answerRecordRepository.findByUserIdOrderByAnsweredAtDesc(currentUserService.currentUserId())) {
+            long[] a = accByWord.computeIfAbsent(r.getWordId(), k -> new long[2]);
+            if (Boolean.TRUE.equals(r.getCorrect())) a[0]++;
+            a[1]++;
+        }
         Map<String, UnitProgressVO> unitMap = new LinkedHashMap<>();
         List<Word> allWords = wordRepository.findAll();
         allWords.sort(Comparator.comparing(Word::getGrade)
@@ -85,6 +99,17 @@ public class DashboardService {
             up.setTotalWords(up.getTotalWords() + 1);
             if (masteredIds.contains(w.getId())) {
                 up.setMasteredWords(up.getMasteredWords() + 1);
+            }
+            long[] a = accByWord.get(w.getId());
+            if (a != null) {
+                up.setTotalAnswers(up.getTotalAnswers() + a[1]);
+                up.setCorrectAnswers(up.getCorrectAnswers() + a[0]);
+            }
+        }
+        // 计算每个单元正确率（无答题记录保持 -1）
+        for (UnitProgressVO up : unitMap.values()) {
+            if (up.getTotalAnswers() > 0) {
+                up.setAccuracy((int) (up.getCorrectAnswers() * 100 / up.getTotalAnswers()));
             }
         }
         vo.setUnitProgress(new ArrayList<>(unitMap.values()));

@@ -71,7 +71,7 @@ body::after { width: 300px; height: 300px; background: #bde0fe; bottom: -60px; r
 .prep-panel .prep-desc { font-size: 14px; color: var(--ink-soft); margin: 0 0 16px; line-height: 1.7; }
 
 /* ===== 统计栏 ===== */
-.stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+.stats-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
 .stats-bar .item {
   text-align: center; font-size: 13px; color: var(--ink-soft);
   background: rgba(255, 255, 255, .85); backdrop-filter: blur(6px);
@@ -149,6 +149,15 @@ body::after { width: 300px; height: 300px; background: #bde0fe; bottom: -60px; r
   transition: width .6s ease;
 }
 @keyframes stripes { to { background-position: 28px 0; } }
+
+/* 单元正确率徽章：绿>=80 黄60-79 红<60 */
+.acc-badge {
+  min-width: 44px; text-align: center; font-size: 13px; font-weight: 700;
+  padding: 3px 8px; border-radius: 999px; color: #fff; flex-shrink: 0;
+}
+.acc-good { background: #52b788; }
+.acc-mid { background: #e9c46a; color: #6b5317; }
+.acc-warn { background: #e76f51; }
 
 /* ===== 表单控件 ===== */
 select, input[type=text] {
@@ -363,9 +372,9 @@ select:focus, input[type=text]:focus { border-color: var(--orange); box-shadow: 
   .header h1 { font-size: 25px; }
 
   /* 统计栏：缩字号防挤压 */
-  .stats-bar { gap: 6px; }
+  .stats-bar { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .stats-bar .item { font-size: 12px; padding: 10px 2px 8px; border-radius: 14px; }
-  .stats-bar .num { font-size: 21px; }
+  .stats-bar .num { font-size: 20px; }
 
   /* 今日任务横幅 */
   .daily-banner { padding: 12px 14px; gap: 10px; }

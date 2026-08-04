@@ -35,6 +35,7 @@
     <div class="item clickable" id="streakItem"><div class="hint-corner">ⓘ</div><div class="num" id="streak">-</div>🔥 连续打卡</div>
     <div class="item clickable" id="todayItem"><div class="hint-corner">ⓘ</div><div class="num" id="today">-</div>📖 今日已学</div>
     <div class="item clickable" id="accItem"><div class="hint-corner">ⓘ</div><div class="num" id="accuracy">-</div>🎯 正确率</div>
+    <div class="item"><div class="num" id="studyTime">-</div>📖 今日时长</div>
   </div>
 
   <a class="daily-banner" href="daily.html" id="dailyBanner">
@@ -129,7 +130,7 @@
   </div>
 </div>
 
-<script src="js/common.js?v=10"></script>
+<script src="js/common.js?v=13"></script>
 <script>
   const gradeSel = document.getElementById('grade');
   const semesterSel = document.getElementById('semester');
@@ -160,10 +161,16 @@
         const head = g === 0
           ? unitLabel(g, s, u.unit)
           : `${gradeName[u.grade]}${u.semester === 1 ? '上' : '下'} ${unitLabel(g, s, u.unit)}`;
+        // 正确率徽章：>=80 绿，60-79 黄，<60 红，无记录显示 -
+        const acc = u.accuracy < 0 ? '–'
+          : (u.accuracy >= 80 ? `<b class="acc-badge acc-good">${u.accuracy}%</b>`
+            : u.accuracy >= 60 ? `<b class="acc-badge acc-mid">${u.accuracy}%</b>`
+              : `<b class="acc-badge acc-warn">${u.accuracy}%</b>`);
         return `<div class="unit-row">
           <span>${head}</span>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <span>${u.masteredWords}/${u.totalWords}</span>
+          ${acc}
         </div>`;
       }).join('');
   }
@@ -209,6 +216,7 @@
     document.getElementById('streak').textContent = d.streakDays;
     document.getElementById('today').textContent = d.todayWords;
     document.getElementById('accuracy').textContent = d.todayAccuracy + '%';
+    document.getElementById('studyTime').textContent = fmtDuration(d.todayWordSeconds);
     allUnits = d.unitProgress;
     refreshUnitOptions();
     // 恢复单元选择（allUnits 就绪后，URL 参数优先）

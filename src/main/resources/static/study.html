@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>看图识字</title>
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <div class="container">
@@ -25,6 +25,7 @@
       <div class="word" id="english"></div>
       <div class="phonetic" id="phonetic"></div>
       <div class="meaning" id="chinese"></div>
+      <div id="etymologyBox" class="etymology-box" style="display:none"></div>
       <button class="btn mt16" id="speakBtn">🔊 发音</button>
     </div>
 
@@ -46,6 +47,7 @@
 <script src="js/word-emoji.js"></script>
 <script src="js/word-images.js"></script>
 <script src="js/prep-images.js?v=3"></script>
+<script src="js/prep-etymology.js?v=1"></script>
 <script>
   const p = getScopeParams();
   const isPrep = p.grade != null && +p.grade === 0;
@@ -126,6 +128,22 @@
     document.getElementById('english').textContent = c.english;
     document.getElementById('phonetic').textContent = c.phonetic || '';
     document.getElementById('chinese').textContent = c.chinese;
+
+    // 识字单元（unit 5-10）：显示字源故事 + 组词造句
+    const etyBox = document.getElementById('etymologyBox');
+    const ety = etymologyOf(c.chinese);
+    if (isPrep && +c.semester === 1 && ety) {
+      const words = [c.example, ...(ety.words.filter(w => w !== c.example))].slice(0, 3);
+      etyBox.style.display = '';
+      etyBox.innerHTML = `
+        <div class="ety-title">📜 字源小故事</div>
+        <div class="ety-story">${esc(ety.story)}</div>
+        <div class="ety-words">组词：${words.map(w => `<span class="ety-chip">${esc(w)}</span>`).join('')}</div>
+        <div class="ety-sentence">例句：<span class="ety-ex">${esc(ety.sentence)}</span></div>`;
+    } else {
+      etyBox.style.display = 'none';
+      etyBox.innerHTML = '';
+    }
 
     speakWord(c);
   }

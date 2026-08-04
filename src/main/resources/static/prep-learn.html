@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>识字闯关 - 幼小衔接</title>
+  <link rel="stylesheet" href="css/style.css?v=7">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>📚 <span id="unitName">识字闯关</span></h1></div>
+
+  <!-- 单元地图：每个单元是一关 -->
+  <div class="panel">
+    <h3>🗺️ 闯关地图 <small style="font-weight:400;color:var(--ink-soft)">（点单元开始闯关）</small></h3>
+    <div id="unitMap" class="level-map"></div>
+  </div>
+
+  <!-- 阶段一：学习字卡 -->
+  <div id="learnStage" style="display:none">
+    <div class="panel center">
+      <div class="counter-chip" id="learnProgress"></div>
+    </div>
+    <div class="panel center">
+      <div id="learnVisual" class="learn-visual"></div>
+      <div class="word learn-char" id="learnChar"></div>
+      <div class="phonetic" id="learnPhonetic"></div>
+      <div id="learnEty" class="etymology-box" style="display:none"></div>
+      <button class="btn mt16" id="learnSpeakBtn">🔊 听发音</button>
+    </div>
+    <div class="center mt16">
+      <button class="btn btn-green" id="learnNextBtn" style="font-size:20px;padding:13px 40px">认识啦，下一个 →</button>
+    </div>
+  </div>
+
+  <!-- 阶段二：闯关小测 -->
+  <div id="quizStage" style="display:none">
+    <div class="panel center">
+      <span class="counter-chip" id="quizProgress"></span>
+      <div id="questionArea" class="mt16"></div>
+    </div>
+  </div>
+
+  <!-- 阶段三：通关成绩 -->
+  <div id="resultStage" style="display:none">
+    <div class="panel center">
+      <div id="resultStars" class="result-stars"></div>
+      <div style="font-size:24px;font-weight:800;margin-top:6px" id="resultTitle"></div>
+      <div style="font-size:16px;color:var(--ink-soft);margin-top:6px" id="resultDetail"></div>
+      <div class="mt16 mode-grid">
+        <button class="mode-btn mode-card" id="replayBtn">🔄 再闯一次</button>
+        <button class="mode-btn mode-timed" id="nextUnitBtn">⏭️ 下一单元</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>本关成绩</h3>
+      <div id="resultList" class="word-list"></div>
+    </div>
+  </div>
+
+  <div class="center mt16"><a class="btn" href="prep.html">🎒 回幼小衔接</a></div>
+</div>
+<script src="js/common.js?v=13"></script>
+<script src="js/word-emoji.js"></script>
+<script src="js/word-images.js"></script>
+<script src="js/prep-images.js?v=3"></script>
+<script src="js/prep-etymology.js?v=1"></script>
+<script>
+  // 识字主题单元（5-10）与拼音单元（1-4）都支持闯关；地图默认从单元 5 开始展示，1-4 也可点
+  const LEARN_UNITS = { 5: '数字', 6: '身体', 7: '自然', 8: '动物', 9: '家庭', 10: '学校' };
+  const STAR_KEY = 'prep_level_stars_';
+  let allWords = [], currentUnit = 5;
+  let learnList = [], learnIdx = 0;
+  let queue = [], wrongSet = new Set(), total = 0;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function loadStars() {
+    const s = {};
+    try { for (let u = 1; u <= 10; u++) s[u] = +(localStorage.getItem(STAR_KEY + u) || 0); } catch (_) {}
+    return s;
+  }
+  function saveStars(u, stars) {
+    try { localStorage.setItem(STAR_KEY + u, String(stars)); } catch (_) {}
+  }
+
+  // ===== 单元地图 =====
+  function renderMap() {
+    const stars = loadStars();
+    document.getElementById('unitMap').innerHTML = Array.from({ length: 10 }, (_, i) => i + 1).map(u => {
+      const active = u === currentUnit ? 'active' : '';
+      const name = LEARN_UNITS[u] || (u <= 4 ? '拼音' : '主题');
+      const starIco = stars[u] >= 3 ? '⭐⭐⭐' : stars[u] === 2 ? '⭐⭐' : stars[u] === 1 ? '⭐' : '☆';
+      return `<div class="level-node ${active}" onclick="enterUnit(${u})">
+        <span class="level-num">${u}</span>
+        <span class="level-name">${name}</span>
+        <span class="level-star">${starIco}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function enterUnit(u) {
+    currentUnit = u;
+    document.getElementById('unitName').textContent = `识字闯关 · 单元${u} ${LEARN_UNITS[u] || ''}`;
+    renderMap();
+    loadUnit();
+  }
+
+  async function loadUnit() {
+    allWords = await api(`/api/words?grade=0&semester=1&unit=${currentUnit}`);
+    if (!allWords.length) { showToast('这个单元还没有内容', false); return; }
+    setPinyinScope(allWords, { grade: '0', semester: '1' });
+    learnList = [...allWords];
+    learnIdx = 0;
+    showStage('learn');
+    renderLearnCard();
+  }
+
+  const stages = { learn: 'learnStage', quiz: 'quizStage', result: 'resultStage' };
+  function showStage(name) {
+    Object.values(stages).forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById(stages[name]).style.display = '';
+  }
+
+  // ===== 阶段一：学习 =====
+  function renderLearnCard() {
+    const w = learnList[learnIdx];
+    document.getElementById('learnProgress').textContent = `学习 ${learnIdx + 1} / ${learnList.length}`;
+    // 大字
+    document.getElementById('learnChar').textContent = w.chinese;
+    document.getElementById('learnPhonetic').textContent = w.phonetic || '';
+    // 图：识字主题有专属插画，否则用 emoji / 拼音大字
+    const visual = document.getElementById('learnVisual');
+    const imgPath = prepImagePath(w.chinese);
+    if (imgPath) {
+      visual.innerHTML = `<img class="learn-img" src="${imgPath}" alt="">`;
+    } else {
+      const cat = pinyinCategory(w.english);
+      if (cat) {
+        const fs = ({ 1: 120, 2: 100, 3: 84 })[String(w.english).length] || 64;
+        visual.innerHTML = `<div class="pinyin-big cat-${cat}" style="font-size:${fs}px">${esc(w.english)}</div>`;
+      } else {
+        visual.innerHTML = `<div class="learn-char-big">${esc(w.chinese)}</div>`;
+      }
+    }
+    // 字源 + 组词造句
+    const ety = etymologyOf(w.chinese);
+    const etyBox = document.getElementById('learnEty');
+    if (ety) {
+      const words = [w.example, ...(ety.words.filter(x => x !== w.example))].slice(0, 3);
+      etyBox.style.display = '';
+      etyBox.innerHTML = `
+        <div class="ety-title">📜 字源小故事</div>
+        <div class="ety-story">${esc(ety.story)}</div>
+        <div class="ety-words">组词：${words.map(x => `<span class="ety-chip">${esc(x)}</span>`).join('')}</div>
+        <div class="ety-sentence">例句：<span class="ety-ex">${esc(ety.sentence)}</span></div>`;
+    } else {
+      etyBox.style.display = 'none';
+      etyBox.innerHTML = '';
+    }
+    speakLearn(w);
+  }
+
+  function speakLearn(w) {
+    if (+w.unit >= 1 && +w.unit <= 4 && PINYIN_AUDIO[w.english]) speak(w.english);
+    else speak(w.chinese, true);
+  }
+
+  // ===== 阶段二：闯关 =====
+  function startQuiz() {
+    queue = learnList.map(w => ({ word: w, tried: false }));
+    queue.sort(() => Math.random() - 0.5);
+    wrongSet = new Set();
+    total = queue.length;
+    showStage('quiz');
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    if (!queue.length) { finishQuiz(); return; }
+    document.getElementById('quizProgress').textContent = `闯关 ${total - queue.length + 1} / ${total}`;
+    renderQuestion(queue[0].word);
+  }
+
+  // 混合题型：看图选字 / 看字选音 / 听音选字
+  function renderQuestion(word) {
+    const hasImg = !!prepImagePath(word.chinese);
+    const kinds = ['char', 'pinyin'];
+    if (hasImg) kinds.push('image');
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+
+    let head = '', answer = '', options = [];
+    const pool = allWords.filter(w => w.id !== word.id);
+
+    if (kind === 'image') {
+      answer = word.chinese;
+      head = `<div style="color:var(--ink-soft);font-size:15px;margin-bottom:12px">看看这幅图，选出正确的字</div>
+              <img class="quiz-img" src="${prepImagePath(word.chinese)}" alt="">`;
+      options = [word.chinese, ...shuffle(pool).slice(0, 3).map(w => w.chinese)];
+    } else if (kind === 'pinyin') {
+      answer = word.phonetic || word.english;
+      head = `<div style="font-size:40px;font-weight:800">${word.chinese}</div>
+              <div style="color:var(--ink-soft);font-size:15px;margin-top:6px">选出这个字的拼音</div>`;
+      options = [word.phonetic || word.english, ...shuffle(pool).slice(0, 3).map(w => w.phonetic || w.english)];
+    } else {
+      answer = word.chinese;
+      head = `<div class="quiz-big-char">${word.chinese}</div>
+              <div style="color:var(--ink-soft);font-size:15px;margin-top:6px">听一听，选出发音对应的字</div>`;
+      options = [word.chinese, ...shuffle(pool).slice(0, 3).map(w => w.chinese)];
+      setTimeout(() => speakLearn(word), 400);
+    }
+
+    // 去重保答案
+    options = [...new Set(options)];
+    while (options.length < 4 && pool.length) {
+      const c = shuffle(pool)[0].chinese;
+      if (!options.includes(c)) options.push(c);
+    }
+    options = shuffle(options);
+    window._answer = answer;
+
+    document.getElementById('questionArea').innerHTML = head +
+      `<div class="option-list">` +
+      options.map(o => `<button class="option-btn" onclick="checkAnswer(this,'${o.replace(/'/g, "\\'")}')">${esc(o)}</button>`).join('') +
+      `</div>`;
+  }
+
+  function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+  function checkAnswer(btn, picked) {
+    const ok = picked === window._answer;
+    [...document.querySelectorAll('.option-btn')].forEach(b => {
+      b.disabled = true;
+      if (b.textContent === window._answer) b.classList.add('right');
+    });
+    if (!ok) btn.classList.add('wrong');
+    settle(ok);
+  }
+
+  async function settle(ok) {
+    const item = queue.shift();
+    const w = item.word;
+    if (!item.tried) {
+      item.tried = true;
+      if (!ok) wrongSet.add(w.id);
+      submitAnswer(w.id, 'CHOICE', ok).catch(() => {});
+    }
+    if (ok) {
+      celebrate(0);
+    } else {
+      queue.push(item);
+    }
+    setTimeout(nextQuestion, ok ? 1000 : 1500);
+  }
+
+  // ===== 阶段三：成绩 =====
+  function finishQuiz() {
+    const wrongs = new Set(wrongSet);
+    const right = total - wrongs.size;
+    const rate = right / total;
+    const stars = rate >= 0.9 ? 3 : rate >= 0.7 ? 2 : 1;
+    const old = loadStars()[currentUnit];
+    if (stars > old) saveStars(currentUnit, stars);
+    document.getElementById('resultStars').innerHTML =
+      [1, 2, 3].map(i => `<span class="result-star ${i <= stars ? 'lit' : ''}">⭐</span>`).join('');
+    document.getElementById('resultTitle').textContent =
+      stars === 3 ? '全对！太厉害啦！' : stars === 2 ? '答得不错！' : '继续加油！';
+    document.getElementById('resultDetail').textContent = `答对 ${right}/${total} 题，获得 ${stars} 颗星`;
+    document.getElementById('resultList').innerHTML = learnList.map((w, i) => `
+      <div class="word-row" onclick="speak('${w.chinese.replace(/'/g, "\\'")}', true)">
+        <span class="word-idx">${wrongs.has(w.id) ? '✗' : '✓'}</span>
+        <span class="word-char-sm">${w.chinese}</span>
+        <span class="word-pho">${w.phonetic || ''}</span>
+        <span class="word-cn">${w.english}</span>
+        <span class="word-speaker">🔊</span>
+      </div>`).join('');
+    renderMap();
+    showStage('result');
+  }
+
+  document.getElementById('learnNextBtn').onclick = () => {
+    learnIdx++;
+    if (learnIdx >= learnList.length) { startQuiz(); return; }
+    renderLearnCard();
+  };
+  document.getElementById('learnSpeakBtn').onclick = () => speakLearn(learnList[learnIdx]);
+  document.getElementById('replayBtn').onclick = () => { learnIdx = 0; loadUnit(); };
+  document.getElementById('nextUnitBtn').onclick = () => {
+    const next = currentUnit >= 10 ? 5 : currentUnit + 1;
+    enterUnit(next);
+  };
+
+  // ===== 入口 =====
+  (async () => {
+    const p = new URLSearchParams(location.search);
+    const u = p.get('unit');
+    if (u) currentUnit = Math.max(1, Math.min(10, +u));
+    enterUnit(currentUnit);
+  })().catch(e => showToast(e.message, false));
+</script>
+</body>
+</html>

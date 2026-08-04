@@ -107,7 +107,7 @@
     const askChinese = Math.random() < 0.5;
     const optField = askChinese ? 'chinese' : 'english';
     const answer = askChinese ? word.chinese : word.english;
-    const pool = allWords.filter(w => w.id !== word.wordId);
+    const pool = allWords.filter(w => w.id !== word.id);
     const opts = [];
     const used = new Set([answer]);
     while (opts.length < 3 && pool.length) {
@@ -150,8 +150,8 @@
     const w = item.word;
     if (!item.tried) {
       item.tried = true;
-      if (!ok) wrongSet.add(w.wordId);
-      submitAnswer(w.wordId, 'CHOICE', ok).catch(() => {});
+      if (!ok) wrongSet.add(w.id);
+      submitAnswer(w.id, 'CHOICE', ok).catch(() => {});
     }
     if (ok) {
       celebrate(0);
@@ -172,8 +172,8 @@
     document.getElementById('resultDetail').textContent = '每天坚持复习，进步看得见！';
     document.getElementById('resultList').innerHTML = taskWords.map((w, i) => `
       <div class="word-row" onclick="speak('${w.english.replace(/'/g, "\\'")}')">
-        <span class="word-idx">${wrongs.has(w.wordId) ? '✗' : '✓'}</span>
-        <span class="word-en" style="color:${wrongs.has(w.wordId) ? 'var(--red-deep)' : 'var(--green-deep)'}">${w.english}</span>
+        <span class="word-idx">${wrongs.has(w.id) ? '✗' : '✓'}</span>
+        <span class="word-en" style="color:${wrongs.has(w.id) ? 'var(--red-deep)' : 'var(--green-deep)'}">${w.english}</span>
         <span class="word-pho">${w.phonetic || ''}</span>
         <span class="word-cn">${w.chinese}</span>
         <span class="word-speaker">🔊</span>

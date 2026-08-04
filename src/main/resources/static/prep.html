@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>幼小衔接 - 李文馨背单词</title>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <div class="container">
@@ -44,9 +44,13 @@
     <h3>🐉 拼音识字</h3>
     <p class="prep-desc">声母、韵母、整体认读、拼读，配上识字主题单元，每天 10 分钟打牢拼音基础。</p>
     <div class="mode-grid">
+      <a class="mode-btn mode-card" href="prep-learn.html?unit=5">📚 识字闯关<span class="mode-sub">字源故事 + 小测得星</span></a>
       <a class="mode-btn mode-wordlist" href="prep-wordlist.html?semester=1">📖 识字表<span class="mode-sub">浏览全部词条</span></a>
-      <a class="mode-btn mode-card" href="study.html?grade=0&semester=1&unit=1">🖼️ 看图识字<span class="mode-sub">大字卡认读</span></a>
       <a class="mode-btn mode-timed" href="prep-daily.html?semester=1">🔔 每日复习<span class="mode-sub">巩固已学</span></a>
+    </div>
+    <div class="prep-map-wrap">
+      <div class="prep-map-title">🗺️ 识字闯关进度</div>
+      <div id="prepUnitMap" class="prep-unit-map"></div>
     </div>
   </div>
 
@@ -75,7 +79,7 @@
   <div class="center mt16"><a class="btn" href="index.html">🏠 回首页</a></div>
 </div>
 
-<script src="js/common.js?v=13"></script>
+<script src="js/common.js?v=14"></script>
 <script>
   document.getElementById('subjectPick').onclick = e => {
     const chip = e.target.closest('.chip'); if (!chip) return;
@@ -84,6 +88,37 @@
     document.querySelectorAll('.prep-panel').forEach(p => p.style.display = 'none');
     document.getElementById('panel-' + chip.dataset.subject).style.display = '';
   };
+
+  // ===== 识字闯关进度：本地星星 + 后端掌握字数 =====
+  const LEARN_UNITS = { 5: '数字', 6: '身体', 7: '自然', 8: '动物', 9: '家庭', 10: '学校' };
+  const STAR_KEY = 'prep_level_stars_';
+  function loadStars() {
+    const s = {};
+    try { for (let u = 5; u <= 10; u++) s[u] = +(localStorage.getItem(STAR_KEY + u) || 0); } catch (_) {}
+    return s;
+  }
+  async function renderPrepMap() {
+    const stars = loadStars();
+    const box = document.getElementById('prepUnitMap');
+    let mastered = {};
+    try {
+      const d = await api('/api/dashboard');
+      (d.unitProgress || []).forEach(u => {
+        if (u.grade === 0 && u.semester === 1) mastered[u.unit] = u.masteredWords;
+      });
+    } catch (_) {}
+    box.innerHTML = [5, 6, 7, 8, 9, 10].map(u => {
+      const starIco = stars[u] >= 3 ? '⭐⭐⭐' : stars[u] === 2 ? '⭐⭐' : stars[u] === 1 ? '⭐' : '☆';
+      const done = mastered[u] || 0;
+      return `<a class="prep-map-node" href="prep-learn.html?unit=${u}">
+        <span class="prep-map-num">${u}</span>
+        <span class="prep-map-name">${LEARN_UNITS[u]}</span>
+        <span class="prep-map-star">${starIco}</span>
+        <span class="prep-map-done">${done} 字</span>
+      </a>`;
+    }).join('');
+  }
+  renderPrepMap();
 </script>
 </body>
 </html>

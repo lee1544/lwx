@@ -201,6 +201,8 @@ body::after { width: 300px; height: 300px; background: #bde0fe; bottom: -60px; r
 .learn-char { font-size: 58px; font-weight: 900; color: var(--orange-deep); line-height: 1.2; }
 .learn-char-big { font-size: 120px; font-weight: 900; color: var(--orange-deep); line-height: 1; }
 .quiz-big-char { font-size: 64px; font-weight: 900; color: var(--orange-deep); }
+.learn-writer { display: flex; justify-content: center; align-items: center; margin-top: 10px; }
+.learn-writer svg { width: 180px; height: 180px; }
 
 /* 通关星星 */
 .result-stars { font-size: 44px; letter-spacing: 4px; }

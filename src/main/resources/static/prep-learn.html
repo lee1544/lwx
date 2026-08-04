@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>识字闯关 - 幼小衔接</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 <div class="container">
@@ -25,6 +25,10 @@
       <div id="learnVisual" class="learn-visual"></div>
       <div class="word learn-char" id="learnChar"></div>
       <div class="phonetic" id="learnPhonetic"></div>
+      <div id="learnWriterWrap" style="display:none">
+        <div id="learnWriter" class="learn-writer"></div>
+        <button class="btn mt16" id="writerReplayBtn">🔁 重看笔顺</button>
+      </div>
       <div id="learnEty" class="etymology-box" style="display:none"></div>
       <button class="btn mt16" id="learnSpeakBtn">🔊 听发音</button>
     </div>
@@ -60,7 +64,8 @@
 
   <div class="center mt16"><a class="btn" href="prep.html">🎒 回幼小衔接</a></div>
 </div>
-<script src="js/common.js?v=13"></script>
+<script src="js/common.js?v=15"></script>
+<script src="js/hanzi-writer.min.js"></script>
 <script src="js/word-emoji.js"></script>
 <script src="js/word-images.js"></script>
 <script src="js/prep-images.js?v=3"></script>
@@ -89,9 +94,9 @@
   // ===== 单元地图 =====
   function renderMap() {
     const stars = loadStars();
-    document.getElementById('unitMap').innerHTML = Array.from({ length: 10 }, (_, i) => i + 1).map(u => {
+    document.getElementById('unitMap').innerHTML = Array.from({ length: 10 }, (_, i) => i + 1).filter(u => u !== 4).map(u => {
       const active = u === currentUnit ? 'active' : '';
-      const name = LEARN_UNITS[u] || (u <= 4 ? '拼音' : '主题');
+      const name = LEARN_UNITS[u] || (u <= 3 ? '拼音' : '主题');
       const starIco = stars[u] >= 3 ? '⭐⭐⭐' : stars[u] === 2 ? '⭐⭐' : stars[u] === 1 ? '⭐' : '☆';
       return `<div class="level-node ${active}" onclick="enterUnit(${u})">
         <span class="level-num">${u}</span>
@@ -160,11 +165,32 @@
       etyBox.style.display = 'none';
       etyBox.innerHTML = '';
     }
+    // 笔顺动画：用 hanzi-writer 展示当前字，数据从本地 hanzi-data/ 加载
+    initWriter(w.chinese);
     speakLearn(w);
   }
 
+  let writer = null;
+  function initWriter(char) {
+    const wrap = document.getElementById('learnWriterWrap');
+    const el = document.getElementById('learnWriter');
+    if (writer) { try { writer.hideCharacter(); } catch (_) {} }
+    el.innerHTML = '';
+    wrap.style.display = '';
+    writer = HanziWriter.create(el, char, {
+      width: 180, height: 180, padding: 6,
+      showOutline: true,
+      charDataLoader: function(c, onComplete) {
+        fetch(`hanzi-data/${encodeURIComponent(c)}.json`)
+          .then(r => r.json())
+          .then(onComplete)
+          .catch(() => onComplete(null));
+      }
+    });
+  }
+
   function speakLearn(w) {
-    if (+w.unit >= 1 && +w.unit <= 4 && PINYIN_AUDIO[w.english]) speak(w.english);
+    if (+w.unit >= 1 && +w.unit <= 3 && PINYIN_AUDIO[w.english]) speak(w.english);
     else speak(w.chinese, true);
   }
 
@@ -286,9 +312,11 @@
     renderLearnCard();
   };
   document.getElementById('learnSpeakBtn').onclick = () => speakLearn(learnList[learnIdx]);
+  document.getElementById('writerReplayBtn').onclick = () => { if (writer) writer.animateCharacter(); };
   document.getElementById('replayBtn').onclick = () => { learnIdx = 0; loadUnit(); };
   document.getElementById('nextUnitBtn').onclick = () => {
-    const next = currentUnit >= 10 ? 5 : currentUnit + 1;
+    let next = currentUnit >= 10 ? 5 : currentUnit + 1;
+    if (next === 4) next = 5;
     enterUnit(next);
   };
 
@@ -296,7 +324,7 @@
   (async () => {
     const p = new URLSearchParams(location.search);
     const u = p.get('unit');
-    if (u) currentUnit = Math.max(1, Math.min(10, +u));
+    if (u) { const v = Math.max(1, Math.min(10, +u)); currentUnit = v === 4 ? 5 : v; }
     enterUnit(currentUnit);
   })().catch(e => showToast(e.message, false));
 </script>

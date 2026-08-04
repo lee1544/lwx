@@ -38,7 +38,7 @@
     <a class="btn" href="prep.html">🎒 回幼小衔接</a>
   </div>
 </div>
-<script src="js/common.js?v=13"></script>
+<script src="js/common.js?v=15"></script>
 <script src="js/word-emoji.js"></script>
 <script>
   const semesterSel = document.getElementById('semester');
@@ -99,7 +99,7 @@
     if (+w.semester === 2) {
       const text = w.english.length === 1 ? w.english.toUpperCase() : w.english;
       playEn(text);
-    } else if (+w.unit >= 1 && +w.unit <= 4 && PINYIN_AUDIO[w.english]) {
+      } else if (+w.unit >= 1 && +w.unit <= 3 && PINYIN_AUDIO[w.english]) {
       speak(w.english);
     } else {
       speak(w.chinese, true);
@@ -126,7 +126,7 @@
           audio.onended = resolve; audio.onerror = resolve;
           audio.play().catch(resolve); setTimeout(resolve, 3000);
         });
-      } else if (+w.unit >= 1 && +w.unit <= 4 && PINYIN_AUDIO[w.english]) {
+    } else if (+w.unit >= 1 && +w.unit <= 3 && PINYIN_AUDIO[w.english]) {
         await speakAsync(w.english);
       } else {
         await speakAsync(w.chinese, true);

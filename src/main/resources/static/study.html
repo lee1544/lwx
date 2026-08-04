@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>看图识字</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
 <div class="container">
@@ -43,7 +43,8 @@
     <div class="mt16" id="backWrap"></div>
   </div>
 </div>
-<script src="js/common.js?v=13"></script>
+<script src="js/common.js?v=15"></script>
+<script src="js/hanzi-writer.min.js"></script>
 <script src="js/word-emoji.js"></script>
 <script src="js/word-images.js"></script>
 <script src="js/prep-images.js?v=3"></script>
@@ -114,11 +115,29 @@
     } else if (isEnglish) {
       const text = c.english.length === 1 ? c.english.toUpperCase() : c.english;
       playEn(text);
-    } else if (+c.unit >= 1 && +c.unit <= 4 && PINYIN_AUDIO[c.english]) {
+    } else if (+c.unit >= 1 && +c.unit <= 3 && PINYIN_AUDIO[c.english]) {
       speak(c.english);
     } else {
       speak(c.chinese, true);
     }
+  }
+
+  let writer = null;
+  function initStudyWriter(char) {
+    const el = document.getElementById('studyWriter');
+    if (!el) return;
+    if (writer) { try { writer.hideCharacter(); } catch (_) {} }
+    el.innerHTML = '';
+    writer = HanziWriter.create(el, char, {
+      width: 180, height: 180, padding: 6,
+      showOutline: true,
+      charDataLoader: function(c, onComplete) {
+        fetch(`hanzi-data/${encodeURIComponent(c)}.json`)
+          .then(r => r.json())
+          .then(onComplete)
+          .catch(() => onComplete(null));
+      }
+    });
   }
 
   function render() {
@@ -139,10 +158,14 @@
         <div class="ety-title">📜 字源小故事</div>
         <div class="ety-story">${esc(ety.story)}</div>
         <div class="ety-words">组词：${words.map(w => `<span class="ety-chip">${esc(w)}</span>`).join('')}</div>
-        <div class="ety-sentence">例句：<span class="ety-ex">${esc(ety.sentence)}</span></div>`;
+        <div class="ety-sentence">例句：<span class="ety-ex">${esc(ety.sentence)}</span></div>
+        <div class="ety-title" style="margin-top:12px">✍️ 看笔顺</div>
+        <div class="learn-writer" id="studyWriter"></div>`;
+      initStudyWriter(c.chinese);
     } else {
       etyBox.style.display = 'none';
       etyBox.innerHTML = '';
+      if (writer) { try { writer.hideCharacter(); } catch (_) {} writer = null; }
     }
 
     speakWord(c);

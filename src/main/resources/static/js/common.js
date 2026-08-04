@@ -26,7 +26,7 @@ const PINYIN_CAT = (() => {
   ['zhi','chi','shi','ri','zi','ci','si','yi','wu','yu','ye','yue','yuan','yin','yun','ying'].forEach(k => { cat[k] = 'zheng'; });
   return cat;
 })();
-// 拼音音节分类：sheng=声母 yun=韵母 zheng=整体认读，拼读/识字字返回空
+// 拼音音节分类：sheng=声母 yun=韵母 zheng=整体认读，识字字返回空
 function pinyinCategory(key) {
   return PINYIN_CAT[String(key || '').trim().toLowerCase()] || '';
 }
@@ -45,7 +45,7 @@ const PINYIN_AUDIO = (() => {
   return map;
 })();
 
-// 拼音册 english -> 朗读项：{url, text} 音节 MP3 + 示范字兜底；拼读/识字示范字只有 {text} 读 chinese
+// 拼音册 english -> 朗读项：{url, text} 音节 MP3 + 示范字兜底；识字示范字只有 {text} 读 chinese
 let ttsPinyinMap = null;
 function setPinyinScope(words, opts) {
   ttsPinyinMap = null;  // 清空旧映射，防止不同单元的同音字互相覆盖（如 si→丝/四）
@@ -256,7 +256,7 @@ function getScopeParams() {
 
 // 幼小衔接(grade=0)各册的单元名，供年级/单元下拉展示
 const PREP_UNITS = {
-  '0-1': { 1: '声母', 2: '韵母', 3: '整体认读', 4: '拼读', 5: '识字·数字', 6: '识字·身体', 7: '识字·自然', 8: '识字·动物', 9: '识字·家庭', 10: '识字·学校' },
+  '0-1': { 1: '声母', 2: '韵母', 3: '整体认读', 5: '识字·数字', 6: '识字·身体', 7: '识字·自然', 8: '识字·动物', 9: '识字·家庭', 10: '识字·学校' },
   '0-2': { 1: '字母', 2: '数字', 3: '颜色', 4: '动物', 5: '问候', 6: '食物', 7: '常用词' }
 };
 // 单元显示名：幼小衔接用主题名，四五六年级沿用 U/M 教材编号

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>笔顺练习 - 幼小衔接</title>
+  <link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>✍️ 笔顺练习</h1></div>
+
+  <div class="panel">
+    <label class="scope-item" style="display:block">
+      <span class="scope-label">🔍 查字</span>
+      <input type="text" id="charSearch" class="text-input" placeholder="输入汉字，如：人" maxlength="1" autocomplete="off">
+    </label>
+    <div class="mt16 center"><span class="counter-chip" id="counter">共 0 个字</span></div>
+  </div>
+
+  <!-- 字卡 -->
+  <div class="panel center">
+    <div id="cardWrap">
+      <div class="word stroke-char" id="strokeChar"></div>
+      <div class="phonetic" id="strokePhonetic"></div>
+      <div id="strokeWriter" class="learn-writer"></div>
+      <button class="btn mt16" id="writerReplayBtn">🔁 重看笔顺</button>
+      <div id="strokeEty" class="etymology-box" style="display:none"></div>
+    </div>
+    <div class="mt16 nav-row">
+      <button class="btn nav-btn" id="prevBtn">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>上一个</span>
+      </button>
+      <button class="btn nav-btn" id="nextBtn">
+        <span>下一个</span>
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 字列表 -->
+  <div class="panel">
+    <h3 id="gridTitle">汉字列表</h3>
+    <div id="charGrid" class="char-grid"></div>
+  </div>
+
+  <div class="center mt16"><a class="btn" href="prep.html">🎒 回幼小衔接</a></div>
+</div>
+<script src="js/common.js?v=15"></script>
+<script src="js/hanzi-writer.min.js"></script>
+<script src="js/hanzi-chars.js?v=1"></script>
+<script src="js/prep-etymology.js?v=2"></script>
+<script src="js/hanzi-etymology-full.js?v=2"></script>
+<script>
+  let idx = 0;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  const searchInput = document.getElementById('charSearch');
+  const gridTitle = document.getElementById('gridTitle');
+
+  function currentList() {
+    const q = searchInput.value.trim();
+    return q ? HANZI_ALL.filter(c => c.includes(q)) : HANZI_ALL;
+  }
+
+  function renderGrid() {
+    const list = currentList();
+    gridTitle.textContent = list.length ? `汉字列表（${list.length}）` : '没有找到';
+    document.getElementById('charGrid').innerHTML = list.map((c, i) =>
+      `<div class="char-cell ${c === HANZI_ALL[idx] ? 'active' : ''}" onclick="goto('${esc(c)}')">${esc(c)}</div>`
+    ).join('');
+  }
+
+  function goto(ch) {
+    const list = currentList();
+    if (!list.includes(ch)) return;
+    idx = HANZI_ALL.indexOf(ch);
+    document.getElementById('counter').textContent = `共 ${HANZI_ALL.length} 个字`;
+    renderCard(ch);
+  }
+
+  let writer = null;
+  function renderCard(ch) {
+    document.getElementById('strokeChar').textContent = ch;
+    document.getElementById('strokePhonetic').textContent = '';
+    document.getElementById('writerReplayBtn').textContent = '🔁 重看笔顺';
+    initWriter(ch);
+    // 组词：优先用 hanzi-etymology-full.js（690字全覆盖）
+    const full = hanziEtymologyOf(ch);
+    const ety = etymologyOf(ch);
+    const ws = (full && full.words && full.words.length) ? full.words.slice(0, 4) : (ety ? (ety.words || []).slice(0, 4) : []);
+    const etyBox = document.getElementById('strokeEty');
+    if (ety || ws.length) {
+      etyBox.style.display = '';
+      let html = '';
+      if (ety) {
+        html += `<div class="ety-title">📜 字源小故事</div>`;
+        html += `<div class="ety-story">${esc(ety.story)}</div>`;
+        if (ety.sentence) {
+          html += `<div class="ety-sentence">例句：<span class="ety-ex">${esc(ety.sentence)}</span></div>`;
+        }
+      }
+      if (ws.length) {
+        html += `<div class="ety-words">组词：${ws.map(x => `<span class="ety-chip">${esc(x)}</span>`).join('')}</div>`;
+      }
+      etyBox.innerHTML = html;
+    } else {
+      etyBox.style.display = 'none';
+      etyBox.innerHTML = '';
+    }
+    renderGrid();
+  }
+
+  function initWriter(ch) {
+    const el = document.getElementById('strokeWriter');
+    if (writer) { try { writer.hideCharacter(); } catch (_) {} }
+    el.innerHTML = '';
+    writer = HanziWriter.create(el, ch, {
+      width: 190, height: 190, padding: 6,
+      showOutline: true,
+      charDataLoader: function(c, onComplete) {
+        fetch(`hanzi-data/${encodeURIComponent(c)}.json`)
+          .then(r => r.json())
+          .then(onComplete)
+          .catch(() => onComplete(null));
+      }
+    });
+  }
+
+  document.getElementById('prevBtn').onclick = () => {
+    const list = currentList();
+    const p = list.indexOf(HANZI_ALL[idx]) - 1;
+    if (p >= 0) goto(list[p]); else showToast('已经是第一个', false);
+  };
+  document.getElementById('nextBtn').onclick = () => {
+    const list = currentList();
+    const p = list.indexOf(HANZI_ALL[idx]) + 1;
+    if (p < list.length) goto(list[p]); else showToast('已经是最后一个', false);
+  };
+  document.getElementById('writerReplayBtn').onclick = () => { if (writer) writer.animateCharacter(); };
+  searchInput.oninput = () => { renderGrid(); };
+
+  document.getElementById('counter').textContent = `共 ${HANZI_ALL.length} 个字`;
+  renderGrid();
+  goto(HANZI_ALL[0]);
+</script>
+</body>
+</html>

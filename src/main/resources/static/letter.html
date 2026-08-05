@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字母书写 - 幼小衔接</title>
+  <link rel="stylesheet" href="css/style.css?v=10">
+  <style>
+    .letter-canvas { width: 200px; height: 200px; margin: 8px auto; }
+    .letter-canvas img { width: 100%; height: 100%; object-fit: contain; }
+    .letter-pair {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 12px;
+      margin: 4px;
+      background: linear-gradient(135deg, #f5f0ff 0%, #ede4ff 100%);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 60px;
+    }
+    .letter-pair:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(142,91,199,0.2); }
+    .letter-pair.active { background: linear-gradient(135deg, #b794d4 0%, #8e5bc7 100%); color: white; }
+    .letter-upper { font-size: 32px; font-weight: 800; line-height: 1.2; }
+    .letter-lower { font-size: 24px; font-weight: 600; opacity: 0.8; }
+    .letter-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 16px 0; }
+    .img-section { text-align: center; padding: 16px; background: #f8f4ff; border-radius: 16px; margin: 16px 0; }
+    .img-title { font-size: 18px; font-weight: 600; color: #5a3d7a; margin-bottom: 12px; }
+    .letter-big { font-size: 96px; font-weight: 800; line-height: 1.2; }
+    .letter-cap-box { display: inline-block; padding: 4px 10px; border-radius: 8px; background: linear-gradient(135deg,#b794d4,#8e5bc7); color:#fff; font-weight:700; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>🔤 字母书写</h1></div>
+
+  <!-- 选中字母显示 -->
+  <div class="panel center">
+    <div id="cardWrap">
+      <div class="letter-cap-box" id="letterTag">A</div>
+      <div class="word letter-big" id="letterChar">A</div>
+      <div class="letter-canvas"><img id="letterImg" src="img/letters/cut/A.png" alt="A"></div>
+      <button class="btn mt16" id="speakBtn">🔊 听发音</button>
+    </div>
+    <div class="mt16 nav-row">
+      <button class="btn nav-btn" id="prevBtn">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>上一个</span>
+      </button>
+      <button class="btn nav-btn" id="nextBtn">
+        <span>下一个</span>
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 26个字母（大小写） -->
+  <div class="panel">
+    <h3 id="gridTitle">字母列表（26）</h3>
+    <div class="letter-grid" id="letterGrid"></div>
+  </div>
+
+  <div class="center mt16"><a class="btn" href="prep.html">🎒 回幼小衔接</a></div>
+</div>
+<script src="js/common.js?v=15"></script>
+<script>
+  const LETTER_PAIRS = [
+    ['A','a'], ['B','b'], ['C','c'], ['D','d'], ['E','e'], ['F','f'],
+    ['G','g'], ['H','h'], ['I','i'], ['J','j'], ['K','k'], ['L','l'],
+    ['M','m'], ['N','n'], ['O','o'], ['P','p'], ['Q','q'], ['R','r'],
+    ['S','s'], ['T','t'], ['U','u'], ['V','v'], ['W','w'], ['X','x'],
+    ['Y','y'], ['Z','z']
+  ];
+
+  let idx = 0;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('letterGrid');
+    grid.innerHTML = LETTER_PAIRS.map(([u, l], i) =>
+      `<div class="letter-pair ${i === idx ? 'active' : ''}" onclick="goto(${i})">
+        <span class="letter-upper">${u}</span>
+        <span class="letter-lower">${l}</span>
+      </div>`
+    ).join('');
+  }
+
+  function renderCard(i) {
+    const [u, l] = LETTER_PAIRS[i];
+    document.getElementById('letterTag').textContent = u;
+    document.getElementById('letterChar').textContent = u;
+    document.getElementById('letterImg').src = `img/letters/cut/${u}.png`;
+    document.getElementById('letterImg').alt = u;
+    renderGrid();
+  }
+
+  function goto(i) {
+    if (i < 0 || i >= LETTER_PAIRS.length) return;
+    idx = i;
+    renderCard(i);
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => goto(idx - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => goto(idx + 1));
+  document.getElementById('speakBtn').addEventListener('click', () => {
+    speak(LETTER_PAIRS[idx][0]);
+  });
+
+  renderCard(0);
+</script>
+</body>
+</html>

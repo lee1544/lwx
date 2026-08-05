@@ -21,8 +21,9 @@
   <!-- 字卡 -->
   <div class="panel center">
     <div id="cardWrap">
-      <div class="word stroke-char" id="strokeChar"></div>
-      <div class="phonetic" id="strokePhonetic"></div>
+      <div class="word stroke-char" id="strokeChar" onclick="speak(currentChar(), true)"></div>
+      <div class="phonetic" id="strokePhonetic" style="cursor:pointer" onclick="speak(currentChar(), true)"></div>
+      <button class="btn mt16" id="speakBtn">🔊 听读音</button>
       <div id="strokeWriter" class="learn-writer"></div>
       <button class="btn mt16" id="writerReplayBtn">🔁 重看笔顺</button>
       <div id="strokeEty" class="etymology-box" style="display:none"></div>
@@ -52,12 +53,15 @@
 <script src="js/hanzi-chars.js?v=1"></script>
 <script src="js/prep-etymology.js?v=2"></script>
 <script src="js/hanzi-etymology-full.js?v=2"></script>
+<script src="js/hanzi-pinyin.js?v=1"></script>
 <script>
   let idx = 0;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   }
+
+  function currentChar() { return HANZI_ALL[idx] || ''; }
 
   const searchInput = document.getElementById('charSearch');
   const gridTitle = document.getElementById('gridTitle');
@@ -86,7 +90,7 @@
   let writer = null;
   function renderCard(ch) {
     document.getElementById('strokeChar').textContent = ch;
-    document.getElementById('strokePhonetic').textContent = '';
+    document.getElementById('strokePhonetic').textContent = hanziPinyinOf(ch);
     document.getElementById('writerReplayBtn').textContent = '🔁 重看笔顺';
     initWriter(ch);
     // 组词：优先用 hanzi-etymology-full.js（690字全覆盖）
@@ -142,6 +146,7 @@
     if (p < list.length) goto(list[p]); else showToast('已经是最后一个', false);
   };
   document.getElementById('writerReplayBtn').onclick = () => { if (writer) writer.animateCharacter(); };
+  document.getElementById('speakBtn').onclick = () => speak(currentChar(), true);
   searchInput.oninput = () => { renderGrid(); };
 
   document.getElementById('counter').textContent = `共 ${HANZI_ALL.length} 个字`;

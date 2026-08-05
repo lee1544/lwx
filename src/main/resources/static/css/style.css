@@ -128,6 +128,7 @@ body::after { width: 300px; height: 300px; background: #bde0fe; bottom: -60px; r
 .mode-wrong     { background: linear-gradient(135deg, #f8961e, var(--red-deep)); box-shadow: 0 8px 18px rgba(239, 118, 122, .4); }
 .mode-math      { background: linear-gradient(135deg, #5aa9e6, #3a86ff); box-shadow: 0 8px 18px rgba(58, 134, 255, .4); }
 .mode-timed     { background: linear-gradient(135deg, #2ec4b6, #17a398); box-shadow: 0 8px 18px rgba(46, 196, 182, .4); }
+.mode-stroke    { background: linear-gradient(135deg, #b794d4, #8e5bc7); box-shadow: 0 8px 18px rgba(142, 91, 199, .4); }
 .mode-math-banner { background: linear-gradient(120deg, #3a86ff, #2ec4b6); box-shadow: 0 8px 18px rgba(58, 134, 255, .35); }
 
 /* ===== 面板 ===== */
@@ -203,6 +204,17 @@ body::after { width: 300px; height: 300px; background: #bde0fe; bottom: -60px; r
 .quiz-big-char { font-size: 64px; font-weight: 900; color: var(--orange-deep); }
 .learn-writer { display: flex; justify-content: center; align-items: center; margin-top: 10px; }
 .learn-writer svg { width: 180px; height: 180px; }
+
+/* 笔顺练习页 */
+.stroke-char { font-size: 84px; font-weight: 900; color: var(--orange-deep); line-height: 1.1; }
+.char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; margin-top: 12px; }
+.char-cell {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 800; color: var(--ink); cursor: pointer;
+  background: #fff; border: 2px solid #eee7da; border-radius: 12px; transition: all .2s;
+}
+.char-cell:hover { border-color: var(--orange); transform: translateY(-2px); }
+.char-cell.active { background: linear-gradient(135deg, #ffb703, var(--orange-deep)); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(255, 140, 66, .3); }
 
 /* 通关星星 */
 .result-stars { font-size: 44px; letter-spacing: 4px; }

@@ -41,6 +41,7 @@
               <b>${u.nickname || u.username}</b>
               <div class="acc-sub">用户名：${u.username} · ID：${u.id}</div>
             </div>
+            <a class="acc-edit" style="text-decoration:none" href="admin-student.html?id=${u.id}">📊 查看数据</a>
             <button class="acc-edit" onclick="editUser(${u.id}, '${u.username}', '${(u.nickname || '').replace(/'/g, "\\'")}')">✏️ 修改</button>
           </div>`).join('')
           : '<div class="acc-empty">还没有账号</div>';

@@ -157,9 +157,14 @@ public class StudyService {
     }
 
     public UserProfile getOrCreateProfile() {
-        return userProfileRepository.findById(currentUserService.currentUserId()).orElseGet(() -> {
+        return getOrCreateProfile(currentUserService.currentUserId());
+    }
+
+    /** 指定用户档案（管理员查看某学生时用），不存在则创建空档案 */
+    public UserProfile getOrCreateProfile(Long userId) {
+        return userProfileRepository.findById(userId).orElseGet(() -> {
             UserProfile p = new UserProfile();
-            p.setId(currentUserService.currentUserId());
+            p.setId(userId);
             p.setNickname("小朋友");
             return userProfileRepository.save(p);
         });

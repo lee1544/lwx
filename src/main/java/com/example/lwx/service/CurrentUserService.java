@@ -38,4 +38,16 @@ public class CurrentUserService {
             throw new BusinessException("无权限，仅系统管理员可管理账号");
         }
     }
+
+    /**
+     * 管理员查看指定学生数据：请求带 userId 时校验管理员并返回目标 id；
+     * 不带时返回当前登录用户 id（普通用户读自己的数据）。
+     */
+    public Long resolveTargetId(Long targetId) {
+        if (targetId == null) {
+            return currentUserId();
+        }
+        requireAdmin();
+        return targetId;
+    }
 }

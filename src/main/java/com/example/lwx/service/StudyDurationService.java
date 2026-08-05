@@ -46,10 +46,16 @@ public class StudyDurationService {
     /** 今日时长（总/背单词/数学）+ 最近 7 天 */
     @Transactional(readOnly = true)
     public StudyDurationVO getDuration() {
-        Long userId = currentUserService.currentUserId();
+        return getDuration(currentUserService.currentUserId());
+    }
+
+    /** 指定用户今日时长 + 最近 7 天（管理员查看某学生时用） */
+    @Transactional(readOnly = true)
+    public StudyDurationVO getDuration(Long userId) {
+        Long uid = userId;
         LocalDate today = LocalDate.now();
         LocalDate start = today.minusDays(6);
-        List<StudyDuration> rows = repository.findByUserIdAndStudyDateBetween(userId, start, today);
+        List<StudyDuration> rows = repository.findByUserIdAndStudyDateBetween(uid, start, today);
 
         Map<LocalDate, int[]> byDate = new HashMap<>(); // date -> [word, math]
         for (StudyDuration d : rows) {

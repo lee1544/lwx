@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>古诗背诵 - 幼小衔接</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+<div class="container">
+  <div class="header"><h1>📜 古诗背诵</h1></div>
+
+  <!-- 列表视图 -->
+  <div id="listView">
+    <p class="prep-desc">精选 33 首经典古诗，看全文、听朗读，认识古诗的韵味。</p>
+    <div id="poemList" class="poem-grid"></div>
+  </div>
+
+  <!-- 学习视图 -->
+  <div id="learnView" style="display:none">
+    <div class="panel center poem-head">
+      <div class="poem-head-emoji" id="poemEmoji"></div>
+      <div class="poem-title" id="poemTitle"></div>
+      <div class="poem-meta" id="poemMeta"></div>
+    </div>
+    <div class="panel center">
+      <div id="poemText" class="poem-full"></div>
+      <button class="btn btn-green mt16" id="playAllBtn" style="font-size:18px;padding:12px 36px">🔊 听全诗</button>
+    </div>
+    <div class="panel" id="meaningPanel" style="display:none">
+      <div class="poem-meaning-head">
+        <h3>💡 诗的大意</h3>
+        <button class="acc-edit" id="playMeaningBtn" onclick="playPoemMeaning()">🔊 听大意</button>
+      </div>
+      <div id="poemMeaning" class="prep-desc"></div>
+    </div>
+    <div class="center mt16">
+      <a class="btn" href="javascript:showList()">📖 换一首</a>
+    </div>
+  </div>
+
+  <div class="center mt16"><a class="btn" href="prep.html">🎒 回幼小衔接</a></div>
+</div>
+<script src="js/common.js?v=15"></script>
+<script src="js/poems.js"></script>
+<script>
+  let current = null;
+  const listView = document.getElementById('listView');
+  const learnView = document.getElementById('learnView');
+
+  function view(v) {
+    [listView, learnView].forEach(el => el.style.display = 'none');
+    v.style.display = '';
+    window.scrollTo(0, 0);
+  }
+
+  // ===== 列表 =====
+  function renderList() {
+    document.getElementById('poemList').innerHTML = POEMS.map(p =>
+      `<div class="poem-card" onclick="openPoem(${p.id})">
+        <div class="poem-card-cover">${p.emoji || '📜'}</div>
+        <div class="poem-card-title">${p.title}</div>
+        <div class="poem-card-meta">${p.dynasty} · ${p.author}</div>
+      </div>`).join('');
+  }
+  function showList() { renderList(); view(listView); }
+
+  function openPoem(id) {
+    current = POEMS.find(p => p.id === id);
+    if (!current) return;
+    document.getElementById('poemEmoji').textContent = current.emoji || '📜';
+    document.getElementById('poemTitle').textContent = current.title;
+    document.getElementById('poemMeta').textContent = current.dynasty + ' · ' + current.author;
+    document.getElementById('poemText').innerHTML = current.lines.map(l =>
+      `<div class="poem-line"><span class="poem-pinyin">${l.pinyin}</span><span class="poem-char">${l.text}${l.punct}</span></div>`
+    ).join('');
+    document.getElementById('poemMeaning').textContent = current.meaning;
+    document.getElementById('meaningPanel').style.display = current.meaning ? '' : 'none';
+    view(learnView);
+  }
+  // 朗读题目/作者用的文本：去掉书名号与间隔符，避免被连读
+  function reciteHeadText() {
+    const t = current.title.replace(/[·．《》]/g, '');
+    const a = current.author.replace(/[·．《》]/g, '');
+    return `${t}，${current.dynasty}，${a}。`;
+  }
+  function playPoemAll() {
+    const synth = window.speechSynthesis;
+    if (synth) synth.cancel();
+    speakZhNatural(reciteHeadText(), () => {
+      let i = 0;
+      const speakLine = () => {
+        if (i >= current.lines.length) return;
+        const l = current.lines[i];
+        i++;
+        speakZhNatural(l.text + l.punct, () => setTimeout(speakLine, 500));
+      };
+      setTimeout(speakLine, 300);
+    });
+  }
+
+  function playPoemMeaning() {
+    if (!current || !current.meaning) return;
+    const synth = window.speechSynthesis;
+    if (synth) synth.cancel();
+    speakZhNatural(current.meaning, null);
+  }
+  document.getElementById('playAllBtn').onclick = playPoemAll;
+
+  showList();
+</script>
+</body>
+</html>

@@ -120,7 +120,7 @@ function makeUtter(text, forceZh) {
   const utter = new SpeechSynthesisUtterance(text);
   const voices = window.speechSynthesis.getVoices();
   if (isZh) {
-    utter.voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh') && /natural|online|xiaoxiao|yunxi|huihui/i.test(v.name))
+    utter.voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh') && /natural|online|neural|xiaoxiao|yunxi|huihui/i.test(v.name))
             || voices.find(v => v.localService && v.lang && v.lang.toLowerCase().startsWith('zh'))
             || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
   } else {
@@ -140,6 +140,26 @@ function speakLocal(text, forceZh) {
   synth.cancel();
   if (synth.paused) synth.resume(); // Chrome 偶发卡在暂停态，先恢复
   synth.speak(makeUtter(text, forceZh));
+}
+
+// 中文自然朗读：优先浏览器神经语音（微软 Xiaoxiao/Yunxi Natural 等，有感情），
+// 无中文语音时降级百度 TTS。读完或失败后调用 onDone 回调。
+function speakZhNatural(text, onDone) {
+  if (!window.speechSynthesis) { playZh(text, () => onDone && onDone()); return; }
+  const synth = window.speechSynthesis;
+  const hasZhVoice = synth.getVoices().some(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+  if (hasZhVoice) {
+    const utter = makeUtter(text, true);
+    let settled = false;
+    const done = () => { if (!settled) { settled = true; onDone && onDone(); } };
+    utter.onend = done;
+    utter.onerror = () => { playZh(text, done); };
+    synth.cancel();
+    if (synth.paused) synth.resume();
+    synth.speak(utter);
+  } else {
+    playZh(text, () => onDone && onDone());
+  }
 }
 
 // 预加载语音列表（Chrome 首次 getVoices 返回空数组，异步加载完才有）
